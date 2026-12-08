@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import {
   ActionRowBuilder,
   ActivityType,
@@ -6,15 +7,21 @@ import {
   Client,
   EmbedBuilder,
   GatewayIntentBits,
+  ModalBuilder,
   PermissionFlagsBits,
   REST,
   Routes,
   SlashCommandBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  type TextBasedChannel,
 } from 'discord.js';
 import { Pool } from 'pg';
 
 const TOKEN = process.env.DISCORD_BOT_TOKEN;
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
+const APPLY_CHANNEL_ID = process.env.DISCORD_APPLY_CHANNEL_ID ?? '';
+const REVIEW_CHANNEL_ID = process.env.DISCORD_REVIEW_CHANNEL_ID ?? '';
 const DATABASE_URL =
   process.env.DATABASE_URL ??
   'postgres://mokh:mokh_dev_password@postgres:5432/mokh';
@@ -29,6 +36,9 @@ if (!TOKEN || !CLIENT_ID) {
 }
 
 const MOSS_COLOR = 0x86df9c;
+const PENDING_COLOR = 0xe6c77a;
+const DANGER_COLOR = 0xe57373;
+
 const pool = new Pool({ connectionString: DATABASE_URL });
 
 const commands = [
@@ -49,20 +59,179 @@ const commands = [
     ),
   new SlashCommandBuilder()
     .setName('applications')
-    .setDescription('Показать новые заявки на проходку (только для админов)')
+    .setDescription('Показать нерассмотренные заявки (админ)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder()
+    .setName('setup-panel')
+    .setDescription('Отправить красивую плашку подачи заявок в текущий или настроенный канал')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 ].map((c) => c.toJSON());
 
 function passLabel(passType: string): string {
   switch (passType) {
     case 'tier1':
-      return 'Проходка Tier 1 (149 ₽)';
+      return '🎟️ Проходка Tier 1 (149 ₽)';
     case 'tier2':
-      return 'Резидент Tier 2 (299 ₽)';
+      return '🌿 Резидент Tier 2 (299 ₽)';
     case 'tier3':
-      return 'Патрон Tier 3 (599 ₽)';
+      return '👑 Патрон Tier 3 (599 ₽)';
     default:
-      return 'Бесплатная заявка';
+      return '📝 Бесплатная заявка';
+  }
+}
+
+function buildApplyPanelPayload() {
+  const embed = new EmbedBuilder()
+    .setColor(MOSS_COLOR)
+    .setAuthor({
+      name: 'Мох SMP · Приватный ванильный сервер',
+      url: SITE_URL,
+    })
+    .setTitle('🌿 Подача заявки на вайтлист')
+    .setDescription(
+      [
+        'Добро пожаловать на **Мох SMP** — уютный приватный ванильный сервер Minecraft без грифа и pay-to-win.',
+        '',
+        'Ты можешь подать **бесплатную заявку прямо здесь в Discord** (кнопка ниже) или оформить заявку / проходку Tier 1–3 **на нашем сайте** — обе формы связаны напрямую с администрацией!',
+        '',
+        `📜 Перед подачей ознакомься с правилами: ${SITE_URL}/terms`,
+      ].join('\n')
+    )
+    .addFields(
+      { name: '⏱️ Рассмотрение', value: 'Обычно до 24 часов', inline: true },
+      { name: '🎮 Версия', value: 'Ваниль 1.21+', inline: true },
+      { name: '🌐 Сайт', value: SITE_URL, inline: true }
+    )
+    .setFooter({ text: 'Мох SMP · mox.ndze.fun' });
+
+  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setCustomId('open_apply_modal')
+      .setLabel('Подать бесплатную заявку')
+      .setEmoji('📝')
+      .setStyle(ButtonStyle.Success),
+    new ButtonBuilder()
+      .setLabel('Сайт и проходки')
+      .setEmoji('🌐')
+      .setStyle(ButtonStyle.Link)
+      .setURL(`${SITE_URL}/passes`)
+  );
+
+  return { embeds: [embed], components: [row] };
+}
+
+interface AppRow {
+  id: string;
+  minecraft_username: string;
+  discord_tag: string;
+  discord_user_id: string | null;
+  age: number | null;
+  about_text: string;
+  plans_text: string;
+  pass_type: string;
+  source: string;
+  created_at: Date;
+}
+
+function buildReviewCard(app: AppRow) {
+  const sourceBadge =
+    app.source === 'discord' ? '💬 Из Discord' : '🌐 С сайта mox.ndze.fun';
+  const discordMention = app.discord_user_id
+    ? `<@${app.discord_user_id}> (${app.discord_tag})`
+    : app.discord_tag;
+
+  const embed = new EmbedBuilder()
+    .setColor(PENDING_COLOR)
+    .setAuthor({
+      name: `Новая заявка на сервер · ${sourceBadge}`,
+    })
+    .setTitle(`🧱 ${app.minecraft_username}`)
+    .setThumbnail(
+      `https://mc-heads.net/avatar/${encodeURIComponent(app.minecraft_username)}/128`
+    )
+    .addFields(
+      { name: '🎮 Ник Minecraft', value: `\`${app.minecraft_username}\``, inline: true },
+      { name: '👤 Discord', value: discordMention, inline: true },
+      { name: '🎂 Возраст', value: app.age ? String(app.age) : 'Не указан', inline: true },
+      { name: '🎟️ Формат входа', value: passLabel(app.pass_type), inline: false },
+      { name: '📖 О себе', value: app.about_text.slice(0, 900) || '—' },
+      { name: '🏗️ Планы на сезон', value: app.plans_text.slice(0, 900) || '—' }
+    )
+    .setFooter({ text: `ID: ${app.id.slice(0, 8)} · Статус: Ожидает решения` })
+    .setTimestamp(new Date(app.created_at));
+
+  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`approve_app:${app.id}`)
+      .setLabel('Принять в вайтлист')
+      .setEmoji('✅')
+      .setStyle(ButtonStyle.Success),
+    new ButtonBuilder()
+      .setCustomId(`reject_app:${app.id}`)
+      .setLabel('Отклонить')
+      .setEmoji('❌')
+      .setStyle(ButtonStyle.Danger)
+  );
+
+  return { embeds: [embed], components: [row] };
+}
+
+async function ensureApplyPanelPosted(c: Client<true>) {
+  if (!APPLY_CHANNEL_ID) return;
+  try {
+    const ch = await c.channels.fetch(APPLY_CHANNEL_ID);
+    if (!ch || !ch.isTextBased() || !('send' in ch)) {
+      console.warn('Apply channel is not a sendable text channel:', APPLY_CHANNEL_ID);
+      return;
+    }
+
+    // Check last 15 messages so we don't duplicate the panel on restart
+    const recent = await ch.messages.fetch({ limit: 15 }).catch(() => null);
+    const alreadyPosted = recent?.some(
+      (m) =>
+        m.author.id === c.user.id &&
+        m.components.some((r) =>
+          'components' in r &&
+          r.components.some((comp) => 'customId' in comp && comp.customId === 'open_apply_modal')
+        )
+    );
+    if (alreadyPosted) {
+      console.log('Apply panel already present in channel', APPLY_CHANNEL_ID);
+      return;
+    }
+
+    await ch.send(buildApplyPanelPayload());
+    console.log('Posted apply panel in channel', APPLY_CHANNEL_ID);
+  } catch (err) {
+    console.error('Could not post apply panel (check bot permissions in channel):', err);
+  }
+}
+
+async function pollNewApplications(c: Client<true>) {
+  if (!REVIEW_CHANNEL_ID) return;
+  try {
+    const res = await pool.query<AppRow>(
+      `SELECT id, minecraft_username, discord_tag, discord_user_id, age, about_text, plans_text, pass_type, source, created_at
+       FROM server_applications
+       WHERE notified_in_discord = FALSE
+       ORDER BY created_at ASC
+       LIMIT 5`
+    );
+    if (res.rows.length === 0) return;
+
+    const ch = await c.channels.fetch(REVIEW_CHANNEL_ID);
+    if (!ch || !ch.isTextBased() || !('send' in ch)) return;
+
+    for (const app of res.rows) {
+      await ch.send(buildReviewCard(app));
+      await pool.query(
+        'UPDATE server_applications SET notified_in_discord = TRUE WHERE id = $1',
+        [app.id]
+      );
+      console.log(`Forwarded application ${app.id.slice(0, 8)} (${app.minecraft_username}) to review channel`);
+    }
+  } catch (err) {
+    console.error('Application poll error:', err);
   }
 }
 
@@ -76,14 +245,108 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds],
 });
 
-client.once('ready', (c) => {
+client.once('ready', async (c) => {
   console.log(`Mox bot logged in as ${c.user.tag}`);
   c.user.setActivity('mox.ndze.fun · Мох SMP', { type: ActivityType.Playing });
+
+  await ensureApplyPanelPosted(c);
+  await pollNewApplications(c);
+  setInterval(() => void pollNewApplications(c), 5000);
 });
 
 client.on('interactionCreate', async (interaction) => {
   try {
-    // Handle Approve / Reject buttons for whitelist applications
+    // 1. Open Discord Application Modal
+    if (interaction.isButton() && interaction.customId === 'open_apply_modal') {
+      const modal = new ModalBuilder()
+        .setCustomId('submit_apply_modal')
+        .setTitle('Заявка на Мох SMP');
+
+      const nickInput = new TextInputBuilder()
+        .setCustomId('mc_nick')
+        .setLabel('Твой ник в Minecraft (3–16 символов)')
+        .setPlaceholder('Steve_123')
+        .setStyle(TextInputStyle.Short)
+        .setMinLength(3)
+        .setMaxLength(16)
+        .setRequired(true);
+
+      const ageInput = new TextInputBuilder()
+        .setCustomId('age')
+        .setLabel('Твой возраст')
+        .setPlaceholder('18')
+        .setStyle(TextInputStyle.Short)
+        .setMaxLength(2)
+        .setRequired(false);
+
+      const aboutInput = new TextInputBuilder()
+        .setCustomId('about')
+        .setLabel('Расскажи о себе')
+        .setPlaceholder('Опыт в Minecraft, любимый стиль игры…')
+        .setStyle(TextInputStyle.Paragraph)
+        .setMinLength(10)
+        .setMaxLength(500)
+        .setRequired(true);
+
+      const plansInput = new TextInputBuilder()
+        .setCustomId('plans')
+        .setLabel('Планы на сезон')
+        .setPlaceholder('Что хочешь построить, какие ивенты/проекты интересны?')
+        .setStyle(TextInputStyle.Paragraph)
+        .setMinLength(10)
+        .setMaxLength(500)
+        .setRequired(true);
+
+      modal.addComponents(
+        new ActionRowBuilder<TextInputBuilder>().addComponents(nickInput),
+        new ActionRowBuilder<TextInputBuilder>().addComponents(ageInput),
+        new ActionRowBuilder<TextInputBuilder>().addComponents(aboutInput),
+        new ActionRowBuilder<TextInputBuilder>().addComponents(plansInput)
+      );
+
+      await interaction.showModal(modal);
+      return;
+    }
+
+    // 2. Handle Discord Modal Submission -> Save to PostgreSQL & Post to Review Channel
+    if (interaction.isModalSubmit() && interaction.customId === 'submit_apply_modal') {
+      const mcNick = interaction.fields.getTextInputValue('mc_nick').trim();
+      const ageRaw = interaction.fields.getTextInputValue('age').trim();
+      const about = interaction.fields.getTextInputValue('about').trim();
+      const plans = interaction.fields.getTextInputValue('plans').trim();
+
+      if (!/^[a-zA-Z0-9_]{3,16}$/.test(mcNick)) {
+        await interaction.reply({
+          content: 'Ник в Minecraft должен содержать 3–16 символов (латиница, цифры и _).',
+          ephemeral: true,
+        });
+        return;
+      }
+
+      const age = ageRaw && /^\d+$/.test(ageRaw) ? Number(ageRaw) : null;
+      const id = crypto.randomUUID();
+      const discordTag = interaction.user.username;
+
+      await pool.query(
+        `INSERT INTO server_applications
+          (id, minecraft_username, discord_tag, discord_user_id, age, about_text, plans_text, pass_type, source, notified_in_discord)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'free_application', 'discord', FALSE)`,
+        [id, mcNick, discordTag, interaction.user.id, age, about, plans]
+      );
+
+      const confirmEmbed = new EmbedBuilder()
+        .setColor(MOSS_COLOR)
+        .setTitle('✅ Заявка отправлена!')
+        .setDescription(
+          `Твоя анкета для ника **\`${mcNick}\`** передана администрации (№ \`${id.slice(0, 8)}\`).\nКак только её рассмотрят, я пришлю тебе уведомление в ЛС!`
+        );
+
+      await interaction.reply({ embeds: [confirmEmbed], ephemeral: true });
+      if (client.isReady()) void pollNewApplications(client);
+      return;
+    }
+
+    // 3. Approve / Reject Buttons
     if (interaction.isButton()) {
       const [action, appId] = interaction.customId.split(':');
       if ((action !== 'approve_app' && action !== 'reject_app') || !appId) return;
@@ -97,41 +360,92 @@ client.on('interactionCreate', async (interaction) => {
       }
 
       const nextStatus = action === 'approve_app' ? 'approved' : 'rejected';
-      const res = await pool.query<{
-        minecraft_username: string;
-        discord_tag: string;
-        pass_type: string;
-      }>(
+      const res = await pool.query<AppRow>(
         `UPDATE server_applications
-         SET status = $1
-         WHERE id = $2
-         RETURNING minecraft_username, discord_tag, pass_type`,
-        [nextStatus, appId]
+         SET status = $1, reviewed_by = $2, reviewed_at = NOW()
+         WHERE id = $3
+         RETURNING id, minecraft_username, discord_tag, discord_user_id, age, about_text, plans_text, pass_type, source, created_at`,
+        [nextStatus, interaction.user.tag, appId]
       );
 
-      const row = res.rows[0];
-      if (!row) {
+      const app = res.rows[0];
+      if (!app) {
         await interaction.reply({ content: 'Заявка не найдена.', ephemeral: true });
         return;
       }
 
-      const doneEmbed = new EmbedBuilder()
-        .setColor(nextStatus === 'approved' ? MOSS_COLOR : 0xe57373)
-        .setTitle(
-          nextStatus === 'approved'
-            ? `✅ Заявка одобрена: ${row.minecraft_username}`
-            : `❌ Заявка отклонена: ${row.minecraft_username}`
+      const approved = nextStatus === 'approved';
+      const decidedEmbed = new EmbedBuilder()
+        .setColor(approved ? MOSS_COLOR : DANGER_COLOR)
+        .setAuthor({
+          name: approved ? '✅ ЗАЯВКА ОДОБРЕНА' : '❌ ЗАЯВКА ОТКЛОНЕНА',
+        })
+        .setTitle(`🧱 ${app.minecraft_username}`)
+        .setThumbnail(
+          `https://mc-heads.net/avatar/${encodeURIComponent(app.minecraft_username)}/128`
         )
-        .setDescription(
-          `Discord: **${row.discord_tag}**\nТариф: **${passLabel(row.pass_type)}**\nМодератор: <@${interaction.user.id}>`
+        .addFields(
+          {
+            name: '👤 Discord',
+            value: app.discord_user_id
+              ? `<@${app.discord_user_id}> (${app.discord_tag})`
+              : app.discord_tag,
+            inline: true,
+          },
+          { name: '🎟️ Тариф', value: passLabel(app.pass_type), inline: true },
+          { name: '🛡️ Проверил', value: `<@${interaction.user.id}>`, inline: true },
+          { name: '📖 О себе', value: app.about_text.slice(0, 500) || '—' },
+          { name: '🏗️ Планы', value: app.plans_text.slice(0, 500) || '—' }
         )
-        .setFooter({ text: 'Статус автоматически обновлён на mox.ndze.fun/account' });
+        .setFooter({ text: 'Статус автоматически обновлён на mox.ndze.fun/account' })
+        .setTimestamp();
 
-      await interaction.update({ embeds: [doneEmbed], components: [] });
+      await interaction.update({ embeds: [decidedEmbed], components: [] });
+
+      // Notify player in DM if submitted from Discord
+      if (app.discord_user_id) {
+        try {
+          const targetUser = await client.users.fetch(app.discord_user_id);
+          const dmEmbed = new EmbedBuilder()
+            .setColor(approved ? MOSS_COLOR : DANGER_COLOR)
+            .setTitle(
+              approved
+                ? '🌿 Твоя заявка на Мох SMP одобрена!'
+                : '❌ Заявка на Мох SMP отклонена'
+            )
+            .setDescription(
+              approved
+                ? `Ник **\`${app.minecraft_username}\`** принят на приватный сервер! Подробности и новости — на ${SITE_URL} и в нашем Discord.`
+                : `К сожалению, заявка для ника **\`${app.minecraft_username}\`** не была одобрена. Если есть вопросы — напиши администрации в Discord.`
+            );
+          await targetUser.send({ embeds: [dmEmbed] });
+        } catch {
+          // User may have DMs closed
+        }
+      }
       return;
     }
 
     if (!interaction.isChatInputCommand()) return;
+
+    if (interaction.commandName === 'setup-panel') {
+      const targetChannel: TextBasedChannel | null =
+        APPLY_CHANNEL_ID
+          ? ((await client.channels.fetch(APPLY_CHANNEL_ID).catch(() => null)) as TextBasedChannel | null)
+          : interaction.channel;
+
+      if (!targetChannel || !('send' in targetChannel)) {
+        await interaction.reply({ content: 'Не удалось найти текстовый канал для плашки.', ephemeral: true });
+        return;
+      }
+
+      await targetChannel.send(buildApplyPanelPayload());
+      await interaction.reply({
+        content: `Плашка подачи заявок отправлена в <#${targetChannel.id}>!`,
+        ephemeral: true,
+      });
+      return;
+    }
 
     if (interaction.commandName === 'status') {
       const [usersRes, pendingRes] = await Promise.all([
@@ -184,9 +498,8 @@ client.on('interactionCreate', async (interaction) => {
         bio: string;
         favorite_anime: string;
         avatar_filename: string | null;
-        created_at: Date;
       }>(
-        `SELECT username, display_name, bio, favorite_anime, avatar_filename, created_at
+        `SELECT username, display_name, bio, favorite_anime, avatar_filename
          FROM users
          WHERE LOWER(username) = $1 AND is_public = TRUE
          LIMIT 1`,
@@ -221,21 +534,12 @@ client.on('interactionCreate', async (interaction) => {
     }
 
     if (interaction.commandName === 'applications') {
-      const res = await pool.query<{
-        id: string;
-        minecraft_username: string;
-        discord_tag: string;
-        age: number | null;
-        about_text: string;
-        plans_text: string;
-        pass_type: string;
-        created_at: Date;
-      }>(
-        `SELECT id, minecraft_username, discord_tag, age, about_text, plans_text, pass_type, created_at
+      const res = await pool.query<AppRow>(
+        `SELECT id, minecraft_username, discord_tag, discord_user_id, age, about_text, plans_text, pass_type, source, created_at
          FROM server_applications
          WHERE status = 'pending'
          ORDER BY created_at ASC
-         LIMIT 3`
+         LIMIT 1`
       );
 
       if (res.rows.length === 0) {
@@ -246,31 +550,7 @@ client.on('interactionCreate', async (interaction) => {
         return;
       }
 
-      const first = res.rows[0];
-      const embed = new EmbedBuilder()
-        .setColor(MOSS_COLOR)
-        .setTitle(`📝 Заявка от ${first.minecraft_username}`)
-        .addFields(
-          { name: 'Discord', value: first.discord_tag, inline: true },
-          { name: 'Возраст', value: first.age ? String(first.age) : '—', inline: true },
-          { name: 'Формат', value: passLabel(first.pass_type), inline: true },
-          { name: 'О себе', value: first.about_text.slice(0, 500) },
-          { name: 'Планы на сезон', value: first.plans_text.slice(0, 500) }
-        )
-        .setFooter({ text: `Всего в очереди: ${res.rows.length}` });
-
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`approve_app:${first.id}`)
-          .setLabel('Одобрить')
-          .setStyle(ButtonStyle.Success),
-        new ButtonBuilder()
-          .setCustomId(`reject_app:${first.id}`)
-          .setLabel('Отклонить')
-          .setStyle(ButtonStyle.Danger)
-      );
-
-      await interaction.reply({ embeds: [embed], components: [row] });
+      await interaction.reply(buildReviewCard(res.rows[0]));
     }
   } catch (err) {
     console.error('Interaction error:', err);
