@@ -27,7 +27,7 @@ export interface SyncPayload {
 
 const DEFAULT_API_URL =
   (import.meta.env.VITE_NDZE_API_URL as string | undefined) ||
-  'http://48.102.207.125';
+  'https://mox.ndze.fun';
 
 export class NdzeApiClient {
   baseUrl: string;

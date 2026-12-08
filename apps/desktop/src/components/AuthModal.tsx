@@ -88,7 +88,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               className="input"
               value={serverUrl}
               onChange={(e) => setServerUrl(e.target.value)}
-              placeholder="http://localhost:4000"
+              placeholder="https://mox.ndze.fun"
             />
           </div>
 
