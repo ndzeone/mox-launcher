@@ -3,22 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Мох — лаунчер Minecraft Java Edition</title>
+    <title>Мох — лаунчер и приватный ванильный Minecraft проект</title>
     <meta
       name="description"
-      content="Мох — минималистичный открытый лаунчер Minecraft Java Edition для Windows и Linux (CachyOS) с единым NDZE ID, Modrinth и .mrpack."
+      content="Мох — минималистичный лаунчер Minecraft Java Edition, единый NDZE ID и уютный приватный ванильный сервер с заявками, проходками и новостями сообщества."
     />
-    <meta name="theme-color" content="#101210" />
+    <meta name="theme-color" content="#0C0E0D" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@600;700;800&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=3" />
+    <link rel="stylesheet" href="/styles.css?v=4" />
   </head>
   <body>
-    <!-- Subtle Atmospheric Backdrop -->
     <div class="bg-stage" aria-hidden="true">
       <div class="bg-orb orb-top"></div>
       <div class="bg-orb orb-side"></div>
@@ -28,7 +27,7 @@
     <!-- Floating Glass Navigation -->
     <header class="nav-wrap">
       <div class="nav-pill-bar">
-        <a href="/" class="brand" id="brand-link">
+        <a href="/" class="brand" data-route="/">
           <span class="brand-mark" aria-hidden="true">
             <span class="lit"></span><span></span><span class="lit"></span>
             <span></span><span class="lit"></span><span class="lit"></span>
@@ -37,350 +36,572 @@
           <span class="brand-name">Мох</span>
         </a>
 
-        <nav class="nav-links" aria-label="Навигация">
-          <a href="/#download">Скачать</a>
-          <a href="/#features">Возможности</a>
-          <a href="/#profiles">Профили</a>
-          <a href="https://github.com/ndzeone/mox-launcher" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+        <nav class="nav-links" aria-label="Основная навигация">
+          <a href="/" data-route="/" class="nav-link">Главная</a>
+          <a href="/launcher" data-route="/launcher" class="nav-link">Лаунчер</a>
+          <a href="/server" data-route="/server" class="nav-link">Сервер</a>
+          <a href="/media" data-route="/media" class="nav-link">Медиа</a>
         </nav>
 
-        <button type="button" id="topbar-auth-btn" class="btn btn-primary btn-sm">
-          NDZE ID
-        </button>
+        <div class="nav-right">
+          <a
+            href="https://discord.gg/v8NZfKvxNa"
+            target="_blank"
+            rel="noreferrer"
+            class="btn btn-ghost btn-sm hide-mobile"
+          >
+            Discord
+          </a>
+          <button type="button" id="topbar-auth-btn" class="btn btn-primary btn-sm">
+            NDZE ID
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Public Profile View (/u/:username) -->
-    <main id="profile-view" class="shell profile-view hidden">
-      <a href="/" class="back-link">← Вернуться на mox.ndze.fun</a>
-      <div id="profile-card" class="profile-card">
-        <div class="muted">Загрузка профиля NDZE ID…</div>
-      </div>
-    </main>
-
-    <!-- Main Landing -->
-    <main id="landing-view">
-      <!-- Centered Editorial Hero -->
-      <section class="shell hero" id="download">
-        <div class="hero-eyebrow">
-          <span class="status-dot" id="api-dot"></span>
-          <span id="release-badge">Релиз v0.1.2</span>
-          <span class="sep">·</span>
-          <span>Windows &amp; Linux (CachyOS)</span>
-          <span class="sep">·</span>
-          <span>Open Source</span>
-        </div>
-
-        <h1 class="hero-title">
-          Лаунчер Minecraft,<br />
-          <span class="title-gradient">в котором ничего лишнего</span>
-        </h1>
-
-        <p class="hero-subtitle">
-          Быстрое ядро на Rust, изолированные сборки, каталог Modrinth, безопасный обмен
-          <code>.mrpack</code> и единый <strong>NDZE ID</strong> между ПК и ноутбуком.
-        </p>
-
-        <div class="download-dock">
-          <a
-            id="btn-win-exe"
-            href="https://github.com/ndzeone/mox-launcher/releases/latest"
-            class="btn btn-primary btn-hero"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Скачать для Windows</span>
-          </a>
-
-          <a
-            id="btn-linux-appimage"
-            href="https://github.com/ndzeone/mox-launcher/releases/latest"
-            class="btn btn-hero"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span>Linux (.AppImage)</span>
-          </a>
-
-          <a
-            id="btn-linux-deb"
-            href="https://github.com/ndzeone/mox-launcher/releases/latest"
-            class="btn btn-ghost btn-hero"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span>.deb / .rpm</span>
-          </a>
-        </div>
-
-        <div class="hero-meta-actions">
-          <button type="button" class="text-btn" id="hero-open-register">
-            Создать аккаунт NDZE ID →
-          </button>
-          <span class="muted small" id="release-status">
-            Автоматические сборки из GitHub Releases
-          </span>
-        </div>
-
-        <!-- Elevated Interactive Launcher Showcase -->
-        <div class="showcase-frame">
-          <div class="showcase-glow" aria-hidden="true"></div>
-          <div class="window-mock">
-            <div class="window-chrome">
-              <div class="chrome-dots">
-                <span></span><span></span><span></span>
-              </div>
-              <div class="chrome-title">Мох — Главная</div>
-              <div class="chrome-pill" id="api-health-pill">● mox.ndze.fun онлайн</div>
+    <!-- ================= PAGE: HOME (/) ================= -->
+    <main id="page-home" class="page-view">
+      <section class="shell hero-wrap">
+        <div class="hero-banner">
+          <img src="/assets/hero-garden.jpg" alt="Уютный мир Minecraft Мох" class="hero-photo" />
+          <div class="hero-scrim"></div>
+          <div class="hero-inner">
+            <div class="hero-eyebrow">
+              <span class="status-dot"></span>
+              <span id="api-health-pill">mox.ndze.fun онлайн</span>
+              <span class="sep">·</span>
+              <span id="release-badge">Релиз v0.1.2</span>
+              <span class="sep">·</span>
+              <span>Windows &amp; Linux</span>
             </div>
 
-            <div class="window-body">
-              <aside class="mock-sidebar">
-                <div class="mock-brand">
-                  <span class="brand-mark sm" aria-hidden="true">
-                    <span class="lit"></span><span></span><span class="lit"></span>
-                    <span></span><span class="lit"></span><span class="lit"></span>
-                    <span class="lit"></span><span class="lit"></span><span></span>
-                  </span>
-                  <span>Мох</span>
-                </div>
+            <h1 class="hero-title">
+              Уютный Minecraft:<br />
+              <span class="title-gradient">свой лаунчер и приватный сервер</span>
+            </h1>
 
-                <button type="button" class="mock-nav active" data-mock-tab="home">Главная</button>
-                <button type="button" class="mock-nav" data-mock-tab="instances">Сборки</button>
-                <button type="button" class="mock-nav" data-mock-tab="downloads">Загрузки</button>
-                <button type="button" class="mock-nav" data-mock-tab="settings">NDZE ID</button>
+            <p class="hero-subtitle">
+              Быстрый открытый лаунчер <strong>Мох</strong> с единым <strong>NDZE ID</strong> и
+              атмосферный ванильный приватный SMP-проект без донат-помойки и грифа.
+            </p>
 
-                <button type="button" class="mock-user" id="mock-user-btn">
-                  <div class="mock-avatar" id="mock-user-avatar">N</div>
-                  <div class="mock-user-info">
-                    <div class="mock-user-name" id="mock-user-name">NDZE ID</div>
-                    <div class="mock-user-sub" id="mock-user-sub">Войти в аккаунт</div>
-                  </div>
-                </button>
-              </aside>
-
-              <!-- Tab: Home -->
-              <div class="mock-stage" id="mock-panel-home">
-                <div class="mock-dusk-card">
-                  <svg viewBox="0 0 220 74" preserveAspectRatio="xMidYMid slice" class="dusk-svg" aria-hidden="true">
-                    <rect width="220" height="12" fill="#0E1317" />
-                    <rect y="12" width="220" height="12" fill="#141F23" />
-                    <rect y="24" width="220" height="11" fill="#1C2C2E" />
-                    <rect y="35" width="220" height="11" fill="#263C38" />
-                    <rect y="46" width="220" height="28" fill="#111613" />
-                    <rect x="24" y="14" width="52" height="3" fill="#86DF9C" opacity="0.09" />
-                    <rect x="174" y="9" width="8" height="8" fill="#E3EFE6" />
-                    <rect x="177" y="9" width="5" height="6" fill="#0E1317" />
-                    <polygon points="0,54 0,40 26,28 56,39 92,24 128,38 164,26 196,38 220,30 220,54" fill="#1B2923" />
-                    <polygon points="0,62 0,48 36,43 78,50 120,42 164,51 220,46 220,62" fill="#15211B" />
-                    <rect x="104" y="45" width="13" height="8" fill="#121714" />
-                    <rect x="102" y="43" width="17" height="2" fill="#233229" />
-                    <rect x="107" y="47" width="2.5" height="2.5" fill="#F4D382" />
-                    <rect x="112" y="47" width="2.5" height="2.5" fill="#F4D382" />
-                    <rect class="ff" x="48" y="46" width="1.5" height="1.5" fill="#86DF9C" />
-                    <rect class="ff d2" x="88" y="43" width="1.5" height="1.5" fill="#86DF9C" />
-                    <rect class="ff d3" x="144" y="47" width="1.5" height="1.5" fill="#86DF9C" />
-                  </svg>
-                  <div class="mock-dusk-overlay"></div>
-                  <div class="mock-dusk-bar">
-                    <div>
-                      <div class="mock-dusk-title">Выживание с другом</div>
-                      <div class="mock-dusk-tags">
-                        <span>Minecraft 1.21.4</span>
-                        <span>Fabric 0.16.10</span>
-                        <span>4096 МБ ОЗУ</span>
-                      </div>
-                    </div>
-                    <div class="mock-play-btn">▶ Играть</div>
-                  </div>
-                </div>
-
-                <div class="mock-row-cards">
-                  <div class="mock-mini">
-                    <div>
-                      <strong>Чистая ваниль</strong>
-                      <div class="muted small">1.21.4 · Ваниль</div>
-                    </div>
-                    <span class="mini-badge">Готова</span>
-                  </div>
-                  <div class="mock-mini">
-                    <div>
-                      <strong>Наш сервер</strong>
-                      <div class="muted small mono">mc.ndze.fun</div>
-                    </div>
-                    <span class="mini-badge accent">● 2/10 · 18 мс</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tab: Instances -->
-              <div class="mock-stage hidden" id="mock-panel-instances">
-                <div class="mock-mini" style="flex-direction:column;align-items:flex-start;gap:6px">
-                  <strong>Каталог Modrinth прямо в сборке</strong>
-                  <span class="muted small">Поиск с фильтрацией по версии и загрузчику, показ обязательных зависимостей до установки.</span>
-                </div>
-                <div class="mock-mini" style="flex-direction:column;align-items:flex-start;gap:6px">
-                  <strong>Экспорт и импорт .mrpack</strong>
-                  <span class="muted small">Отправляй сборку другу в один файл — ключи, сессии и личные пути исключаются автоматически.</span>
-                </div>
-              </div>
-
-              <!-- Tab: Downloads -->
-              <div class="mock-stage hidden" id="mock-panel-downloads">
-                <div class="mock-mini" style="flex-direction:column;align-items:stretch;gap:8px">
-                  <div style="display:flex;justify-content:space-between">
-                    <strong>Установка «Выживание с другом»</strong>
-                    <span class="accent-text small">100% · SHA-1 проверен</span>
-                  </div>
-                  <div class="mock-progress"><div class="mock-progress-fill"></div></div>
-                  <div class="muted small">Повторное использование проверенных файлов · 48.2 МБ/с</div>
-                </div>
-              </div>
-
-              <!-- Tab: NDZE ID -->
-              <div class="mock-stage hidden" id="mock-panel-settings">
-                <div class="mock-mini" style="flex-direction:column;align-items:flex-start;gap:8px">
-                  <strong>Единый NDZE ID для сайта и лаунчера</strong>
-                  <span class="muted small">Сервер по умолчанию: <code>https://mox.ndze.fun</code></span>
-                  <button type="button" class="btn btn-primary btn-sm" id="mock-open-auth-btn">
-                    Открыть кабинет NDZE ID
-                  </button>
-                </div>
-              </div>
+            <div class="cta-group">
+              <a href="/launcher" data-route="/launcher" class="btn btn-primary btn-hero">
+                Скачать лаунчер Мох
+              </a>
+              <a href="/server" data-route="/server" class="btn btn-hero">
+                Попасть на сервер
+              </a>
+              <button type="button" class="btn btn-ghost btn-hero" id="home-open-auth">
+                Создать NDZE ID
+              </button>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- Asymmetric Bento Features -->
-      <section class="shell section" id="features">
-        <div class="section-head">
-          <span class="eyebrow-tag">Архитектура и функции</span>
-          <h2>Сделан для ежедневной игры, а не для баннеров</h2>
+        <!-- Quick Portal Cards -->
+        <div class="portal-grid">
+          <a href="/server" data-route="/server" class="portal-card">
+            <img src="/assets/server-base.jpg" alt="Приватный ванильный сервер" class="portal-img" />
+            <div class="portal-scrim"></div>
+            <div class="portal-body">
+              <span class="eyebrow-tag">Приватный SMP</span>
+              <h3>Ванильный сервер</h3>
+              <p class="muted small">Заявки на проходку, покупка проходки, роли и подпроект с Cobra2402.</p>
+            </div>
+          </a>
+
+          <a href="/media" data-route="/media" class="portal-card">
+            <img src="/assets/fox-community.jpg" alt="Медиа и новости сообщества" class="portal-img" />
+            <div class="portal-scrim"></div>
+            <div class="portal-body">
+              <span class="eyebrow-tag">Сообщество</span>
+              <h3>Медиа и новости</h3>
+              <p class="muted small">Стримы ndzesignal на Twitch, видео ndzeone и EZZZLOV, новости из Discord.</p>
+            </div>
+          </a>
+
+          <a href="/launcher" data-route="/launcher" class="portal-card">
+            <img src="/assets/ship-subproject.jpg" alt="Лаунчер Мох" class="portal-img" />
+            <div class="portal-scrim"></div>
+            <div class="portal-body">
+              <span class="eyebrow-tag">Tauri 2 + Rust</span>
+              <h3>Лаунчер Мох</h3>
+              <p class="muted small">Установщики Windows (.exe) и Linux (.AppImage/.deb), Modrinth, .mrpack и бэкапы.</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Quick Profile Lookup -->
+        <div class="quick-strip">
+          <div>
+            <strong style="font-size:16px">Публичные профили NDZE ID</strong>
+            <div class="muted small">Найди игрока по username или настрой свой профиль <code>/u/username</code></div>
+          </div>
+          <form id="profile-search-form" class="inline-search">
+            <input
+              id="username-input"
+              type="text"
+              placeholder="Введите username…"
+              pattern="[a-zA-Z0-9_]{3,24}"
+              required
+            />
+            <button type="submit" class="btn btn-primary btn-sm">Открыть /u/</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: LAUNCHER (/launcher) ================= -->
+    <main id="page-launcher" class="page-view hidden">
+      <section class="shell subpage">
+        <div class="subpage-head">
+          <span class="eyebrow-tag">Открытый клиент на Tauri 2 + Rust</span>
+          <h1>Лаунчер Мох</h1>
+          <p class="muted lead">
+            Минималистичный настольный лаунчер для Windows и Linux (включая CachyOS).
+            Подключается к <code>https://mox.ndze.fun</code> по умолчанию.
+          </p>
+
+          <div class="cta-group" style="margin-top:22px">
+            <a
+              id="btn-win-exe"
+              href="https://github.com/ndzeone/mox-launcher/releases/latest"
+              class="btn btn-primary btn-hero"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Скачать для Windows (.exe)
+            </a>
+            <a
+              id="btn-linux-appimage"
+              href="https://github.com/ndzeone/mox-launcher/releases/latest"
+              class="btn btn-hero"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Скачать для Linux (.AppImage)
+            </a>
+            <a
+              id="btn-linux-deb"
+              href="https://github.com/ndzeone/mox-launcher/releases/latest"
+              class="btn btn-ghost btn-hero"
+              target="_blank"
+              rel="noreferrer"
+            >
+              .deb / .rpm / GitHub Releases
+            </a>
+          </div>
+          <p class="muted small" id="release-status" style="margin-top:10px">
+            Установщики собираются автоматически через GitHub Actions.
+          </p>
         </div>
 
         <div class="bento">
           <article class="bento-card span-2">
-            <div class="bento-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            </div>
             <h3>Изолированные сборки + Modrinth + .mrpack</h3>
             <p class="muted">
               У каждой сборки своя папка, версия игры (релизы и снапшоты), загрузчик
-              (Vanilla, Fabric, Forge, NeoForge), моды с авто-зависимостями и безопасный экспорт
-              <code>.mrpack</code> для друга без токенов и сессий.
+              (Vanilla, Fabric, Forge, NeoForge), поиск модов с показом обязательных зависимостей
+              и безопасный экспорт <code>.mrpack</code> без ключей и сессий.
             </p>
           </article>
-
           <article class="bento-card">
-            <div class="bento-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <h3>Безопасный NDZE ID</h3>
+            <h3>NDZE ID и синхронизация</h3>
             <p class="muted">
-              Пароли на Argon2id, токены Microsoft только в системном хранилище каждого ПК,
-              управление активными устройствами и синхронизация между Windows и Linux.
+              Один аккаунт на сайте и в лаунчере: аватар, список игровых профилей, сборки и
+              активные устройства. Токены Microsoft хранятся только в OS keyring.
             </p>
           </article>
-
           <article class="bento-card">
-            <div class="bento-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
-            </div>
-            <h3>Автоподбор Java</h3>
+            <h3>Подбор Java (8 / 17 / 21)</h3>
             <p class="muted">
-              Определяет нужную Java 8 / 17 / 21, находит установленную или скачивает официальный
-              Adoptium Temurin в один клик.
+              Автопоиск системной Java, установка Adoptium Temurin в один клик или ручной путь.
             </p>
           </article>
-
           <article class="bento-card">
-            <div class="bento-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>
-            </div>
-            <h3>Избранные серверы и бэкапы</h3>
+            <h3>Бэкапы миров и SHA-1</h3>
             <p class="muted">
-              Пинг и онлайн серверов в реальном времени, прямой вход в игру и резервные копии
-              миров с авто-сохранением перед восстановлением.
+              Проверка и восстановление файлов без потери миров, резервные копии перед обновлением
+              и страховочная копия перед откатом.
             </p>
           </article>
-
           <article class="bento-card">
-            <div class="bento-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            </div>
-            <h3>Умные отчёты о сбоях</h3>
+            <h3>Отчёты о сбоях и серверы</h3>
             <p class="muted">
-              Показывает вероятную причину краша и копирует очищенный отчёт без токенов, почты
-              и личных путей.
+              Живой пинг избранных серверов, прямой вход в игру и очистка логов крашей от
+              токенов, почты и личных путей.
             </p>
           </article>
         </div>
       </section>
+    </main>
 
-      <!-- NDZE ID + Profiles + Anime Split Section -->
-      <section class="shell section" id="profiles">
-        <div class="split-showcase">
-          <div class="split-card">
-            <span class="eyebrow-tag">Единый аккаунт</span>
-            <h2>NDZE ID на сайте и в лаунчере</h2>
-            <p class="muted">
-              Создай профиль прямо здесь — он сразу заработает в лаунчере Мох на сервере
-              <code>https://mox.ndze.fun</code>. По умолчанию профили закрыты, а открытые
-              доступны по адресу <code>/u/username</code>.
+    <!-- ================= PAGE: PRIVATE SERVER (/server) ================= -->
+    <main id="page-server" class="page-view hidden">
+      <section class="shell subpage">
+        <!-- Server Hero -->
+        <div class="server-hero">
+          <img src="/assets/server-base.jpg" alt="Приватный ванильный сервер Мох" class="hero-photo" />
+          <div class="hero-scrim"></div>
+          <div class="server-hero-inner">
+            <span class="eyebrow-tag">Приватный ванильный SMP</span>
+            <h1>Наш ванильный приватный проект</h1>
+            <p class="hero-subtitle">
+              Уютное выживание с друзьями, масштабные постройки, экономика на доверии и честная
+              ваниль без приватов и pay-to-win. Вход — по заявке или проходке.
+            </p>
+            <div class="cta-group">
+              <a href="#apply-form-block" class="btn btn-primary">Подать заявку</a>
+              <a href="#passes-block" class="btn">Купить проходку</a>
+              <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="btn btn-ghost">
+                Зайти в Discord
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roles & Pixel Prefix Badges -->
+        <div class="section-spacer">
+          <span class="eyebrow-tag">Иерархия и косметика</span>
+          <h2>Роли и префиксы проекта</h2>
+          <p class="muted" style="margin-bottom:18px">
+            Все роли на сервере — исключительно косметические и организационные, никакого влияния на баланс игры.
+          </p>
+
+          <div class="roles-showcase">
+            <span class="px-badge px-owner">★ OWNER</span>
+            <span class="px-badge px-admin">❖ ADMIN</span>
+            <span class="px-badge px-dev">⌘ DEV</span>
+            <span class="px-badge px-creator">▶ CREATOR</span>
+            <span class="px-badge px-patron">✦ PATRON</span>
+            <span class="px-badge px-booster">◈ BOOSTER</span>
+            <span class="px-badge px-resident">⌂ RESIDENT</span>
+            <span class="px-badge px-trusted">⚑ TRUSTED</span>
+            <span class="px-badge px-player">● PLAYER</span>
+          </div>
+        </div>
+
+        <!-- Passes / Tiers -->
+        <div class="section-spacer" id="passes-block">
+          <span class="eyebrow-tag">Доступ и поддержка сервера</span>
+          <h2>Проходки и тиры поддержки</h2>
+          <p class="muted" style="margin-bottom:22px">
+            Оформление проходки происходит без наценки через тикет в Discord после выбора тарифа.
+            Перед покупкой ознакомься с <a href="/sales" data-route="/sales" class="text-btn">Политикой продаж</a>.
+          </p>
+
+          <div class="tiers-grid">
+            <article class="tier-card tier-1">
+              <div class="tier-frame t1">TIER 1</div>
+              <h3>Проходка на сезон</h3>
+              <div class="tier-price">149 ₽ <span>/ сезон</span></div>
+              <ul class="tier-list">
+                <li>Мгновенный доступ в вайтлист без ожидания</li>
+                <li>Роль <span class="px-mini px-player">PLAYER</span> в Discord и на сервере</li>
+                <li>Доступ ко всем ивентам сезона</li>
+              </ul>
+              <button type="button" class="btn btn-primary" data-select-pass="tier1">
+                Оформить Tier 1
+              </button>
+            </article>
+
+            <article class="tier-card tier-2 featured">
+              <div class="tier-frame t2">TIER 2 · ПОПУЛЯРНЫЙ</div>
+              <h3>Резидент проекта</h3>
+              <div class="tier-price">299 ₽ <span>/ сезон</span></div>
+              <ul class="tier-list">
+                <li>Всё из Tier 1 + приоритетная поддержка</li>
+                <li>Косметический префикс <span class="px-mini px-resident">RESIDENT</span></li>
+                <li>Свой цвет ника в чате и Discord</li>
+                <li>Участие в голосованиях за обновления</li>
+              </ul>
+              <button type="button" class="btn btn-primary" data-select-pass="tier2">
+                Оформить Tier 2
+              </button>
+            </article>
+
+            <article class="tier-card tier-3">
+              <div class="tier-frame t3">TIER 3</div>
+              <h3>Патрон проекта</h3>
+              <div class="tier-price">599 ₽ <span>/ сезон</span></div>
+              <ul class="tier-list">
+                <li>Всё из Tier 2 + максимальная поддержка хоста</li>
+                <li>Уникальный префикс <span class="px-mini px-patron">PATRON</span></li>
+                <li>Упоминание на сайте и в спавн-холле</li>
+                <li>+1 гостевая проходка для друга</li>
+              </ul>
+              <button type="button" class="btn" data-select-pass="tier3">
+                Оформить Tier 3
+              </button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Application Form + Cobra2402 Subproject -->
+        <div class="section-spacer split-server-bottom" id="apply-form-block">
+          <div class="card">
+            <span class="eyebrow-tag">Бесплатная заявка или предзаказ проходки</span>
+            <h2 style="margin:0 0 8px">Подать заявку на проект</h2>
+            <p class="muted small" style="margin-bottom:18px">
+              Заявка сохраняется напрямую в базу проекта. Ответ придёт в Discord в течение 24 часов.
             </p>
 
-            <div class="split-actions">
-              <button type="button" class="btn btn-primary" id="section-open-auth">
-                Создать или открыть NDZE ID
-              </button>
-              <button type="button" class="btn" id="copy-server-btn">
-                Скопировать URL сервера
-              </button>
-            </div>
+            <form id="server-apply-form">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="app-nick">Ник в Minecraft</label>
+                  <input id="app-nick" type="text" required pattern="[a-zA-Z0-9_]{3,16}" placeholder="Steve_123" />
+                </div>
+                <div class="field">
+                  <label for="app-discord">Discord (username)</label>
+                  <input id="app-discord" type="text" required placeholder="@username" />
+                </div>
+              </div>
 
-            <form id="profile-search-form" class="inline-search">
-              <input
-                id="username-input"
-                type="text"
-                placeholder="Найти публичный профиль по username…"
-                pattern="[a-zA-Z0-9_]{3,24}"
-                required
-              />
-              <button type="submit" class="btn">Открыть /u/</button>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="app-age">Возраст</label>
+                  <input id="app-age" type="number" min="10" max="99" placeholder="18" />
+                </div>
+                <div class="field">
+                  <label for="app-pass">Тип заявки</label>
+                  <select id="app-pass">
+                    <option value="free_application">Бесплатная заявка на вайтлист</option>
+                    <option value="tier1">Проходка Tier 1 (149 ₽)</option>
+                    <option value="tier2">Резидент Tier 2 (299 ₽)</option>
+                    <option value="tier3">Патрон Tier 3 (599 ₽)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="app-about">Расскажи немного о себе</label>
+                <textarea id="app-about" rows="2" required minlength="10" placeholder="Сколько играешь в Minecraft, чем любишь заниматься?"></textarea>
+              </div>
+
+              <div class="field">
+                <label for="app-plans">Планы на сезон (постройки, проекты, ивенты)</label>
+                <textarea id="app-plans" rows="2" required minlength="10" placeholder="Хочу построить уютную базу, торговый квартал или фермы…"></textarea>
+              </div>
+
+              <p class="small muted" style="margin:0 0 12px">
+                Отправляя заявку, ты соглашаешься с
+                <a href="/terms" data-route="/terms" class="text-btn">правилами проекта</a> и
+                <a href="/privacy" data-route="/privacy" class="text-btn">политикой конфиденциальности</a>.
+              </p>
+
+              <p id="app-status" class="form-status hidden"></p>
+              <button type="submit" class="btn btn-primary" style="width:100%">
+                Отправить заявку
+              </button>
             </form>
           </div>
 
-          <div class="split-card anime-card">
-            <div class="anime-art-glow" aria-hidden="true"></div>
-            <span class="eyebrow-tag">Аниме-уголок профиля</span>
-            <h2 id="anime-showcase-title">Твоё любимое аниме в NDZE ID</h2>
-            <p class="muted" id="anime-showcase-desc">
-              Укажи любимый тайтл в кабинете NDZE ID — он красиво отобразится здесь и на твоей
-              публичной странице <code>/u/username</code>.
-            </p>
-            <div class="split-actions">
-              <button type="button" class="btn" id="anime-edit-btn">
-                Указать любимое аниме
-              </button>
+          <!-- Subproject with Cobra2402 -->
+          <div class="subproject-card">
+            <img src="/assets/ship-subproject.jpg" alt="Подпроект с Cobra2402" class="subproject-img" />
+            <div class="subproject-body">
+              <span class="eyebrow-tag">Совместный подпроект</span>
+              <h2 style="margin:0 0 8px">Проект совместно с Cobra2402</h2>
+              <p class="muted">
+                Отдельный совместный Minecraft-подпроект, который мы делаем вместе с
+                <strong>Cobra2402</strong>: особые ивенты, эксперименты, совместные миры и своё
+                уютное комьюнити в Discord.
+              </p>
+              <div class="cta-group" style="margin-top:16px">
+                <a
+                  href="https://discord.gg/cT5pXzQw93"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="btn btn-primary"
+                >
+                  Discord подпроекта Cobra2402
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- NDZE ID Auth & Cabinet Modal -->
+    <!-- ================= PAGE: MEDIA & NEWS (/media) ================= -->
+    <main id="page-media" class="page-view hidden">
+      <section class="shell subpage">
+        <div class="subpage-head">
+          <span class="eyebrow-tag">Каналы, стримы и комьюнити</span>
+          <h1>Медиа и новости проекта</h1>
+          <p class="muted lead">
+            Следи за стримами, роликами, анонсами сезона и жизнью наших серверов на YouTube, Twitch и в Discord.
+          </p>
+        </div>
+
+        <!-- Creator & Community Social Cards -->
+        <div class="social-grid">
+          <a href="https://www.twitch.tv/ndzesignal" target="_blank" rel="noreferrer" class="social-card sc-twitch">
+            <div class="sc-badge">TWITCH</div>
+            <h3>ndzesignal</h3>
+            <p class="muted small">Прямые эфиры, строительство на приватном сервере, общение и разработка Мох.</p>
+            <span class="sc-cta">Смотреть стрим →</span>
+          </a>
+
+          <a href="https://www.youtube.com/@ndzeone" target="_blank" rel="noreferrer" class="social-card sc-yt">
+            <div class="sc-badge">YOUTUBE</div>
+            <h3>@ndzeone</h3>
+            <p class="muted small">Ролики по Minecraft, выживание, обзоры сборок и хроники сезона.</p>
+            <span class="sc-cta">Открыть канал →</span>
+          </a>
+
+          <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="social-card sc-ds">
+            <div class="sc-badge">DISCORD</div>
+            <h3>Основной Discord</h3>
+            <p class="muted small">Новости сервера, заявки и проходки, войс-чаты, обмен .mrpack и поддержка.</p>
+            <span class="sc-cta">Присоединиться →</span>
+          </a>
+
+          <a href="https://discord.gg/cT5pXzQw93" target="_blank" rel="noreferrer" class="social-card sc-cobra">
+            <div class="sc-badge">ПОДПРОЕКТ</div>
+            <h3>Совместно с Cobra2402</h3>
+            <p class="muted small">Наш совместный подпроект с Cobra2402: отдельные события, миры и комьюнити.</p>
+            <span class="sc-cta">Discord подпроекта →</span>
+          </a>
+
+          <a href="https://www.youtube.com/@EZZZLOV" target="_blank" rel="noreferrer" class="social-card sc-friend">
+            <div class="sc-badge">ДРУГ · YOUTUBE</div>
+            <h3>@EZZZLOV</h3>
+            <p class="muted small">Канал нашего друга EZZZLOV — крутые видео и совместные приключения!</p>
+            <span class="sc-cta">Перейти на YouTube →</span>
+          </a>
+        </div>
+
+        <!-- News Feed -->
+        <div class="section-spacer">
+          <span class="eyebrow-tag">Лента обновлений</span>
+          <h2>Последние новости</h2>
+          <div class="news-grid">
+            <article class="news-card">
+              <img src="/assets/hero-garden.jpg" alt="Релиз лаунчера Мох" />
+              <div class="news-body">
+                <div class="news-meta"><span>Лаунчер</span> · <span>Релиз v0.1.2</span></div>
+                <h3>Запуск сайта mox.ndze.fun и NDZE ID</h3>
+                <p class="muted small">
+                  Теперь можно создать NDZE ID прямо на сайте и сразу войти под ним в лаунчере Мох на Windows и Linux.
+                </p>
+              </div>
+            </article>
+
+            <article class="news-card">
+              <img src="/assets/server-base.jpg" alt="Набор на ванильный сервер" />
+              <div class="news-body">
+                <div class="news-meta"><span>Приватный SMP</span> · <span>Набор открыт</span></div>
+                <h3>Открыт приём заявок и проходок на сезон</h3>
+                <p class="muted small">
+                  Подавай бесплатную заявку на странице «Сервер» или поддержи проект проходкой Tier 1–3 с пиксельным префиксом.
+                </p>
+              </div>
+            </article>
+
+            <article class="news-card">
+              <img src="/assets/fox-community.jpg" alt="Стримы и видео" />
+              <div class="news-body">
+                <div class="news-meta"><span>Twitch &amp; YouTube</span> · <span>Комьюнити</span></div>
+                <h3>Стримы ndzesignal и совместки с EZZZLOV и Cobra2402</h3>
+                <p class="muted small">
+                  Заглядывай на эфиры Twitch, подписывайся на @ndzeone и @EZZZLOV и заходи в оба наших Discord-сервера.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: PUBLIC PROFILE (/u/:username) ================= -->
+    <main id="page-profile" class="page-view hidden">
+      <section class="shell subpage">
+        <a href="/" data-route="/" class="back-link">← На главную mox.ndze.fun</a>
+        <div id="profile-card" class="profile-card">
+          <div class="muted">Загрузка профиля NDZE ID…</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: PRIVACY (/privacy) ================= -->
+    <main id="page-privacy" class="page-view hidden">
+      <section class="shell subpage legal-doc">
+        <span class="eyebrow-tag">Документы</span>
+        <h1>Политика конфиденциальности</h1>
+        <p class="muted">Последнее обновление: 2026 · Действует для сайта <strong>mox.ndze.fun</strong>, API NDZE ID и настольного лаунчера Мох.</p>
+
+        <h2>1. Какие данные мы собираем</h2>
+        <ul>
+          <li><strong>Учётная запись NDZE ID:</strong> электронная почта, уникальный <code>username</code>, отображаемое имя, описание, любимое аниме и загруженный аватар.</li>
+          <li><strong>Безопасность и сессии:</strong> пароли хранятся исключительно в виде необратимого криптографического хеша <strong>Argon2id</strong>. Для управления устройствами сохраняются название устройства, платформа и время последней активности.</li>
+          <li><strong>Игровые аккаунты:</strong> метаданные привязанных профилей (ник и UUID). Токены доступа Microsoft <strong>никогда не отправляются на наш сервер</strong> и хранятся только в системном хранилище секретов вашего устройства.</li>
+          <li><strong>Заявки на сервер:</strong> игровой ник, тег Discord, возраст и текст анкеты для рассмотрения администрацией.</li>
+        </ul>
+
+        <h2>2. Приватность публичных профилей</h2>
+        <p>По умолчанию ваш профиль NDZE ID <strong>закрыт</strong>. Если вы вручную включите публичность, страница <code>/u/username</code> покажет только <code>username</code>, отображаемое имя, аватар, описание, любимое аниме и дату регистрации. Почта, список устройств и привязанные игровые аккаунты никогда не раскрываются публично.</p>
+
+        <h2>3. Передача третьим лицам и удаление данных</h2>
+        <p>Мы не продаём и не передаём персональные данные третьим лицам. Вы можете завершить любую сессию устройства в настройках лаунчера или запросить полное удаление аккаунта NDZE ID через наш <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord</a>.</p>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: TERMS (/terms) ================= -->
+    <main id="page-terms" class="page-view hidden">
+      <section class="shell subpage legal-doc">
+        <span class="eyebrow-tag">Документы</span>
+        <h1>Политика проекта и правила сервера</h1>
+        <p class="muted">Правила пользования лаунчером Мох, сайтом mox.ndze.fun и приватным ванильным сервером.</p>
+
+        <h2>1. Статус проекта</h2>
+        <p>Мох и приватный сервер NDZE являются независимым фанатским проектом и <strong>не связаны с Mojang AB или Microsoft</strong>. Minecraft является товарным знаком Mojang Synergies AB.</p>
+
+        <h2>2. Правила приватного ванильного сервера</h2>
+        <ul>
+          <li><strong>Запрещён гриф и воровство:</strong> разрушение чужих построек, кража ресурсов и убийство игроков без взаимного согласия ведут к немедленному бану.</li>
+          <li><strong>Честная игра:</strong> запрещены читы, x-ray, дюпы и моды, дающие игровое преимущество. Разрешены клиенты оптимизации (Sodium, Lithium, Iris) и косметические моды.</li>
+          <li><strong>Уважение в комьюнити:</strong> запрещены оскорбления, травля, спам и токсичное поведение в чате и Discord.</li>
+          <li><strong>Ответственность за аккаунт:</strong> владелец NDZE ID и игрового профиля несёт ответственность за действия со своего аккаунта.</li>
+        </ul>
+
+        <h2>3. Модерация</h2>
+        <p>Администрация проекта вправе отказать в заявке или ограничить доступ к серверу при нарушении правил для сохранения комфортной атмосферы.</p>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: SALES (/sales) ================= -->
+    <main id="page-sales" class="page-view hidden">
+      <section class="shell subpage legal-doc">
+        <span class="eyebrow-tag">Документы</span>
+        <h1>Политика продаж и возвратов (проходки)</h1>
+        <p class="muted">Условия приобретения проходок и добровольной поддержки приватного сервера.</p>
+
+        <h2>1. Характер цифровых услуг</h2>
+        <p>Проходки (Tier 1, Tier 2, Tier 3) — это цифровые услуги доступа к приватному игровому серверу и косметических ролей на текущий сезон. Все средства направляются на оплату хостинга, защиту сервера и развитие проекта. Ни один тариф не даёт игрового преимущества (no pay-to-win).</p>
+
+        <h2>2. Порядок выдачи</h2>
+        <p>После оформления заявки и подтверждения оплаты в тикете Discord доступ в вайтлист и соответствующий префикс выдаются в течение <strong>15 минут – 24 часов</strong>.</p>
+
+        <h2>3. Условия возврата</h2>
+        <ul>
+          <li><strong>До активации проходки</strong> (до добавления ника в вайтлист) — возможен полный возврат средств по запросу в тикете Discord.</li>
+          <li><strong>После активации и входа на сервер</strong> цифровая услуга считается оказанной; возврат не производится, в том числе при блокировке за нарушение <a href="/terms" data-route="/terms" class="text-btn">правил проекта</a>.</li>
+          <li>В случае технических ошибок (двойное списание, ошибочный платёж) напишите в <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord</a> — вопрос решается в приоритетном порядке.</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- ================= NDZE ID MODAL ================= -->
     <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Кабинет NDZE ID">
       <div class="modal">
         <div class="modal-head">
-          <h3 id="modal-title" style="margin:0">NDZE ID</h3>
+          <h3 style="margin:0">Кабинет NDZE ID</h3>
           <button type="button" class="icon-close" id="close-auth-modal" aria-label="Закрыть">✕</button>
         </div>
 
-        <!-- Guest: Register / Login -->
         <div id="auth-guest-box">
           <div class="seg-tabs">
             <button type="button" class="seg-btn active" id="tab-register">Регистрация</button>
@@ -405,7 +626,7 @@
               </div>
               <div class="field">
                 <label for="reg-anime">Любимое аниме</label>
-                <input id="reg-anime" type="text" placeholder="Название тайтла" />
+                <input id="reg-anime" type="text" placeholder="Тайтл" />
               </div>
             </div>
             <div class="field">
@@ -413,9 +634,7 @@
               <input id="reg-password" type="password" required minlength="8" placeholder="••••••••" />
             </div>
             <p class="form-error hidden" id="reg-error"></p>
-            <button type="submit" class="btn btn-primary" style="width:100%">
-              Создать аккаунт NDZE ID
-            </button>
+            <button type="submit" class="btn btn-primary" style="width:100%">Создать NDZE ID</button>
           </form>
 
           <form id="login-form" class="hidden">
@@ -428,13 +647,10 @@
               <input id="login-password" type="password" required placeholder="••••••••" />
             </div>
             <p class="form-error hidden" id="login-error"></p>
-            <button type="submit" class="btn btn-primary" style="width:100%">
-              Войти в NDZE ID
-            </button>
+            <button type="submit" class="btn btn-primary" style="width:100%">Войти в NDZE ID</button>
           </form>
         </div>
 
-        <!-- Authenticated Cabinet -->
         <div id="auth-user-box" class="hidden">
           <div class="cab-header">
             <div class="profile-avatar sm" id="cab-avatar">N</div>
@@ -458,43 +674,50 @@
             </div>
             <div class="field">
               <label for="cab-anime">Любимое аниме</label>
-              <input id="cab-anime" type="text" placeholder="Укажи любимое аниме…" />
+              <input id="cab-anime" type="text" placeholder="Любимый тайтл…" />
             </div>
             <div class="field">
-              <label for="cab-bio">Описание профиля</label>
+              <label for="cab-bio">Описание</label>
               <input id="cab-bio" type="text" placeholder="Пара слов о себе…" />
             </div>
             <div class="field">
               <label for="cab-avatar-file">Аватар (PNG, JPEG, WebP до 2 МБ)</label>
               <input id="cab-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
             </div>
-
             <label class="checkbox-row">
               <input id="cab-public" type="checkbox" />
               <span>
-                Публичный профиль
-                <a id="cab-public-link" href="/u/ndze" class="text-btn">/u/ndze</a>
+                Публичный профиль <a id="cab-public-link" href="/u/ndze" data-route="/u/ndze" class="text-btn">/u/ndze</a>
               </span>
             </label>
-
             <p class="form-status hidden" id="cab-status"></p>
-            <button type="submit" class="btn btn-primary" style="width:100%">
-              Сохранить изменения
-            </button>
+            <button type="submit" class="btn btn-primary" style="width:100%">Сохранить профиль</button>
           </form>
         </div>
       </div>
     </div>
 
+    <!-- Footer with Legal Links -->
     <footer class="footer">
-      <div class="shell footer-inner">
-        <span>Мох · mox.ndze.fun</span>
-        <span class="muted small">
-          Не является официальным продуктом Minecraft и не связан с Mojang AB или Microsoft.
-        </span>
+      <div class="shell footer-grid">
+        <div>
+          <strong style="font-size:15px">Мох · mox.ndze.fun</strong>
+          <p class="muted small" style="margin:6px 0 0">
+            Не является официальным продуктом Minecraft и не связан с Mojang AB или Microsoft.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="/launcher" data-route="/launcher">Лаунчер</a>
+          <a href="/server" data-route="/server">Сервер</a>
+          <a href="/media" data-route="/media">Медиа</a>
+          <a href="/privacy" data-route="/privacy">Конфиденциальность</a>
+          <a href="/terms" data-route="/terms">Правила проекта</a>
+          <a href="/sales" data-route="/sales">Политика продаж</a>
+        </div>
       </div>
     </footer>
 
-    <script type="module" src="/app.js?v=3"></script>
+    <script type="module" src="/app.js?v=4"></script>
   </body>
 </html>

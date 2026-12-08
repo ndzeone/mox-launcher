@@ -7,6 +7,7 @@ import type { AppConfig } from './config.js';
 import type { DbClient } from './db/pool.js';
 import { MAX_AVATAR_BYTES } from './lib/avatar.js';
 import { registerAccountRoutes } from './routes/accounts.js';
+import { registerApplicationRoutes } from './routes/applications.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerPublicRoutes } from './routes/public.js';
@@ -46,6 +47,7 @@ export async function buildApp(db: DbClient, config: AppConfig) {
   registerAccountRoutes(app, db, config);
   registerSyncRoutes(app, db, config);
   registerPublicRoutes(app, db, config);
+  registerApplicationRoutes(app, db);
 
   return app;
 }

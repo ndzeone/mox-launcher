@@ -24,11 +24,8 @@ function loadSavedTokens() {
 
 function saveTokens(tokens) {
   currentTokens = tokens;
-  if (tokens) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tokens));
-  } else {
-    localStorage.removeItem(STORAGE_KEY);
-  }
+  if (tokens) localStorage.setItem(STORAGE_KEY, JSON.stringify(tokens));
+  else localStorage.removeItem(STORAGE_KEY);
 }
 
 async function apiFetch(path, options = {}) {
@@ -41,49 +38,79 @@ async function apiFetch(path, options = {}) {
   }
   const res = await fetch(path, { ...options, headers });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Ошибка (${res.status})`);
-  }
+  if (!res.ok) throw new Error(data.error || `Ошибка (${res.status})`);
   return data;
 }
 
-const modal = document.getElementById('auth-modal');
-function openAuthModal(focusAnime = false) {
-  modal?.classList.remove('hidden');
-  if (focusAnime) {
-    document.getElementById(currentUser ? 'cab-anime' : 'reg-anime')?.focus();
+// === Multi-page SPA Router ===
+const STATIC_PAGES = {
+  '/': 'page-home',
+  '/launcher': 'page-launcher',
+  '/server': 'page-server',
+  '/media': 'page-media',
+  '/privacy': 'page-privacy',
+  '/terms': 'page-terms',
+  '/sales': 'page-sales',
+};
+
+function navigate(path) {
+  if (window.location.pathname !== path) {
+    window.history.pushState({}, '', path);
   }
-}
-function closeAuthModal() {
-  modal?.classList.add('hidden');
+  renderRoute();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function renderRoute() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+
+  document.querySelectorAll('.page-view').forEach((el) => el.classList.add('hidden'));
+  document.querySelectorAll('.nav-link').forEach((a) => {
+    a.classList.toggle('active', a.getAttribute('data-route') === path);
+  });
+
+  const profileMatch = path.match(/^\/u\/([a-zA-Z0-9_]{3,24})$/);
+  if (profileMatch) {
+    document.getElementById('page-profile')?.classList.remove('hidden');
+    void renderPublicProfile(profileMatch[1]);
+    return;
+  }
+
+  const targetId = STATIC_PAGES[path] || 'page-home';
+  document.getElementById(targetId)?.classList.remove('hidden');
+}
+
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[data-route]');
+  if (!link) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  navigate(link.getAttribute('data-route'));
+});
+
+window.addEventListener('popstate', renderRoute);
+
+// === Modal ===
+const modal = document.getElementById('auth-modal');
+function openAuthModal() { modal?.classList.remove('hidden'); }
+function closeAuthModal() { modal?.classList.add('hidden'); }
+
+document.getElementById('topbar-auth-btn')?.addEventListener('click', openAuthModal);
+document.getElementById('home-open-auth')?.addEventListener('click', openAuthModal);
 document.getElementById('close-auth-modal')?.addEventListener('click', closeAuthModal);
-modal?.addEventListener('click', (e) => {
-  if (e.target === modal) closeAuthModal();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeAuthModal();
-});
+modal?.addEventListener('click', (e) => { if (e.target === modal) closeAuthModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAuthModal(); });
 
 function syncUserUi(user) {
   currentUser = user;
   const guestBox = document.getElementById('auth-guest-box');
   const userBox = document.getElementById('auth-user-box');
   const topBtn = document.getElementById('topbar-auth-btn');
-  const mockAvatar = document.getElementById('mock-user-avatar');
-  const mockName = document.getElementById('mock-user-name');
-  const mockSub = document.getElementById('mock-user-sub');
-  const animeTitle = document.getElementById('anime-showcase-title');
-  const animeDesc = document.getElementById('anime-showcase-desc');
 
   if (!user) {
     guestBox?.classList.remove('hidden');
     userBox?.classList.add('hidden');
     if (topBtn) topBtn.textContent = 'NDZE ID';
-    if (mockAvatar) mockAvatar.textContent = 'N';
-    if (mockName) mockName.textContent = 'NDZE ID';
-    if (mockSub) mockSub.textContent = 'Войти в аккаунт';
     return;
   }
 
@@ -92,21 +119,15 @@ function syncUserUi(user) {
   if (topBtn) topBtn.textContent = `@${user.username}`;
 
   const initial = (user.displayName || user.username || 'N').slice(0, 1).toUpperCase();
-  const avatarHtml = user.avatarUrl
-    ? `<img src="${escapeHtml(user.avatarUrl)}" alt="${escapeHtml(user.displayName)}" />`
-    : `<span>${escapeHtml(initial)}</span>`;
-
   const cabAvatar = document.getElementById('cab-avatar');
-  if (cabAvatar) cabAvatar.innerHTML = avatarHtml;
-  if (mockAvatar) mockAvatar.innerHTML = avatarHtml;
-  if (mockName) mockName.textContent = user.displayName;
-  if (mockSub) mockSub.textContent = `@${user.username}`;
+  if (cabAvatar) {
+    cabAvatar.innerHTML = user.avatarUrl
+      ? `<img src="${escapeHtml(user.avatarUrl)}" alt="${escapeHtml(user.displayName)}" />`
+      : `<span>${escapeHtml(initial)}</span>`;
+  }
 
-  const titleEl = document.getElementById('cab-display-title');
-  const emailEl = document.getElementById('cab-email-sub');
-  if (titleEl) titleEl.textContent = `${user.displayName} (@${user.username})`;
-  if (emailEl) emailEl.textContent = user.email;
-
+  document.getElementById('cab-display-title').textContent = `${user.displayName} (@${user.username})`;
+  document.getElementById('cab-email-sub').textContent = user.email;
   document.getElementById('cab-display').value = user.displayName || '';
   document.getElementById('cab-username').value = user.username || '';
   document.getElementById('cab-anime').value = user.favoriteAnime || '';
@@ -116,12 +137,8 @@ function syncUserUi(user) {
   const pubLink = document.getElementById('cab-public-link');
   if (pubLink) {
     pubLink.href = `/u/${user.username}`;
+    pubLink.setAttribute('data-route', `/u/${user.username}`);
     pubLink.textContent = `/u/${user.username}`;
-  }
-
-  if (user.favoriteAnime && animeTitle && animeDesc) {
-    animeTitle.textContent = user.favoriteAnime;
-    animeDesc.textContent = `Любимое аниме @${user.username} в NDZE ID.`;
   }
 }
 
@@ -132,151 +149,14 @@ async function restoreSession() {
     return;
   }
   try {
-    const me = await apiFetch('/api/v1/me');
-    syncUserUi(me);
+    syncUserUi(await apiFetch('/api/v1/me'));
   } catch {
     saveTokens(null);
     syncUserUi(null);
   }
 }
 
-async function hydrateReleaseLinks() {
-  const badge = document.getElementById('release-badge');
-  const status = document.getElementById('release-status');
-  const winBtn = document.getElementById('btn-win-exe');
-  const appImgBtn = document.getElementById('btn-linux-appimage');
-  const debBtn = document.getElementById('btn-linux-deb');
-
-  try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
-    if (!res.ok) throw new Error('no release');
-    const rel = await res.json();
-    if (rel.tag_name && badge) badge.textContent = `Релиз ${rel.tag_name}`;
-
-    const assets = Array.isArray(rel.assets) ? rel.assets : [];
-    const exe = assets.find((a) => a.name.endsWith('.exe'));
-    const msi = assets.find((a) => a.name.endsWith('.msi'));
-    const appImage = assets.find((a) => a.name.endsWith('.AppImage'));
-    const deb = assets.find((a) => a.name.endsWith('.deb'));
-
-    if (winBtn && (exe || msi)) {
-      winBtn.href = (exe || msi).browser_download_url;
-    }
-    if (appImgBtn && appImage) appImgBtn.href = appImage.browser_download_url;
-    if (debBtn && deb) {
-      debBtn.href = deb.browser_download_url;
-      debBtn.textContent = 'Linux (.deb)';
-    }
-    if (status && assets.length > 0) {
-      status.textContent = `${rel.tag_name} · готово установщиков: ${assets.length}`;
-    }
-  } catch {
-    if (winBtn) winBtn.href = RELEASES_URL;
-    if (appImgBtn) appImgBtn.href = RELEASES_URL;
-    if (debBtn) debBtn.href = RELEASES_URL;
-  }
-}
-
-async function checkApiHealth() {
-  const pill = document.getElementById('api-health-pill');
-  try {
-    const res = await fetch('/health');
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    if (pill && data.status === 'ok') {
-      pill.textContent = '● mox.ndze.fun онлайн';
-    }
-  } catch {
-    if (pill) pill.textContent = 'NDZE ID офлайн';
-  }
-}
-
-async function renderPublicProfile(username) {
-  const landing = document.getElementById('landing-view');
-  const view = document.getElementById('profile-view');
-  const card = document.getElementById('profile-card');
-  landing.classList.add('hidden');
-  view.classList.remove('hidden');
-  card.innerHTML = '<div class="muted">Загрузка профиля NDZE ID…</div>';
-
-  try {
-    const res = await fetch(`/api/v1/public/u/${encodeURIComponent(username)}`);
-    if (!res.ok) {
-      card.innerHTML = `
-        <h2 style="margin-top:0">Профиль @${escapeHtml(username)} скрыт или не найден</h2>
-        <p class="muted">
-          По умолчанию профили NDZE ID закрыты. Владелец может открыть страницу в кабинете
-          на сайте или в настройках лаунчера Мох.
-        </p>
-      `;
-      return;
-    }
-    const p = await res.json();
-    const initial = (p.displayName || p.username || 'N').slice(0, 1).toUpperCase();
-    const joined = p.createdAt
-      ? new Date(p.createdAt).toLocaleDateString('ru-RU', {
-          day: '2-digit',
-          month: 'long',
-          year: 'numeric',
-        })
-      : '';
-
-    card.innerHTML = `
-      <div class="profile-header">
-        <div class="profile-avatar">
-          ${
-            p.avatarUrl
-              ? `<img src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.displayName)}" />`
-              : `<span>${escapeHtml(initial)}</span>`
-          }
-        </div>
-        <div>
-          <h1 style="margin:0;font-size:26px">${escapeHtml(p.displayName)}</h1>
-          <div class="muted">@${escapeHtml(p.username)}</div>
-          ${joined ? `<div class="small muted" style="margin-top:4px">В Мох с ${escapeHtml(joined)}</div>` : ''}
-        </div>
-      </div>
-      ${
-        p.favoriteAnime
-          ? `<div style="margin-bottom:14px"><span class="chrome-pill">★ Любимое аниме: ${escapeHtml(p.favoriteAnime)}</span></div>`
-          : ''
-      }
-      <p style="margin:0">${p.bio ? escapeHtml(p.bio) : '<span class="muted">Описание пока не добавлено.</span>'}</p>
-    `;
-  } catch {
-    card.innerHTML = '<h2 style="margin-top:0">Не удалось загрузить профиль</h2>';
-  }
-}
-
-function handleRoute() {
-  const match = window.location.pathname.match(/^\/u\/([a-zA-Z0-9_]{3,24})\/?$/);
-  if (match) {
-    void renderPublicProfile(match[1]);
-  } else {
-    document.getElementById('profile-view')?.classList.add('hidden');
-    document.getElementById('landing-view')?.classList.remove('hidden');
-  }
-}
-
-// Mockup tabs
-document.querySelectorAll('[data-mock-tab]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const target = btn.getAttribute('data-mock-tab');
-    document.querySelectorAll('[data-mock-tab]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    ['home', 'instances', 'downloads', 'settings'].forEach((id) => {
-      document.getElementById(`mock-panel-${id}`)?.classList.toggle('hidden', id !== target);
-    });
-  });
-});
-
-// Modal triggers
-['topbar-auth-btn', 'hero-open-register', 'section-open-auth', 'mock-user-btn', 'mock-open-auth-btn'].forEach(
-  (id) => document.getElementById(id)?.addEventListener('click', () => openAuthModal(false))
-);
-document.getElementById('anime-edit-btn')?.addEventListener('click', () => openAuthModal(true));
-
-// Register / Login tabs
+// Auth tabs & forms
 const tabReg = document.getElementById('tab-register');
 const tabLog = document.getElementById('tab-login');
 const regForm = document.getElementById('register-form');
@@ -310,26 +190,13 @@ regForm?.addEventListener('submit', async (e) => {
     const res = await apiFetch('/api/v1/auth/register', {
       method: 'POST',
       body: JSON.stringify({
-        email,
-        password,
-        username,
-        displayName,
-        deviceName: 'Веб-кабинет Мох',
-        platform: 'web',
+        email, password, username, displayName,
+        deviceName: 'Веб-кабинет Мох', platform: 'web',
       }),
     });
-    saveTokens({
-      accessToken: res.accessToken,
-      refreshToken: res.refreshToken,
-      sessionId: res.sessionId,
-    });
+    saveTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken, sessionId: res.sessionId });
     if (favoriteAnime) {
-      syncUserUi(
-        await apiFetch('/api/v1/me', {
-          method: 'PATCH',
-          body: JSON.stringify({ favoriteAnime }),
-        })
-      );
+      syncUserUi(await apiFetch('/api/v1/me', { method: 'PATCH', body: JSON.stringify({ favoriteAnime }) }));
     } else {
       syncUserUi(await apiFetch('/api/v1/me'));
     }
@@ -344,22 +211,15 @@ logForm?.addEventListener('submit', async (e) => {
   const errEl = document.getElementById('login-error');
   errEl.classList.add('hidden');
   try {
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
     const res = await apiFetch('/api/v1/auth/login', {
       method: 'POST',
       body: JSON.stringify({
-        email,
-        password,
-        deviceName: 'Веб-кабинет Мох',
-        platform: 'web',
+        email: document.getElementById('login-email').value.trim(),
+        password: document.getElementById('login-password').value,
+        deviceName: 'Веб-кабинет Мох', platform: 'web',
       }),
     });
-    saveTokens({
-      accessToken: res.accessToken,
-      refreshToken: res.refreshToken,
-      sessionId: res.sessionId,
-    });
+    saveTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken, sessionId: res.sessionId });
     syncUserUi(await apiFetch('/api/v1/me'));
   } catch (err) {
     errEl.textContent = err.message;
@@ -391,7 +251,7 @@ document.getElementById('cab-profile-form')?.addEventListener('submit', async (e
     });
     syncUserUi(updated);
     statusEl.style.color = 'var(--accent)';
-    statusEl.textContent = 'Сохранено и синхронизировано с лаунчером!';
+    statusEl.textContent = 'Профиль сохранён и синхронизирован с лаунчером!';
     statusEl.classList.remove('hidden');
   } catch (err) {
     statusEl.style.color = 'var(--danger)';
@@ -401,33 +261,141 @@ document.getElementById('cab-profile-form')?.addEventListener('submit', async (e
 });
 
 document.getElementById('cab-logout-btn')?.addEventListener('click', async () => {
-  try {
-    await apiFetch('/api/v1/auth/logout', { method: 'POST' });
-  } catch {}
+  try { await apiFetch('/api/v1/auth/logout', { method: 'POST' }); } catch {}
   saveTokens(null);
   syncUserUi(null);
 });
 
-document.getElementById('copy-server-btn')?.addEventListener('click', async () => {
-  await navigator.clipboard.writeText(window.location.origin);
-  const btn = document.getElementById('copy-server-btn');
-  if (btn) {
-    btn.textContent = 'Скопировано!';
-    setTimeout(() => (btn.textContent = 'Скопировать URL сервера'), 1800);
+// === Server Pass Selection & Application Form ===
+document.querySelectorAll('[data-select-pass]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const passVal = btn.getAttribute('data-select-pass');
+    const sel = document.getElementById('app-pass');
+    if (sel && passVal) sel.value = passVal;
+    document.getElementById('apply-form-block')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('app-nick')?.focus();
+  });
+});
+
+document.getElementById('server-apply-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById('app-status');
+  statusEl.classList.add('hidden');
+  try {
+    const ageRaw = document.getElementById('app-age').value;
+    const res = await apiFetch('/api/v1/applications', {
+      method: 'POST',
+      body: JSON.stringify({
+        minecraftUsername: document.getElementById('app-nick').value.trim(),
+        discordTag: document.getElementById('app-discord').value.trim(),
+        age: ageRaw ? Number(ageRaw) : undefined,
+        passType: document.getElementById('app-pass').value,
+        aboutText: document.getElementById('app-about').value.trim(),
+        plansText: document.getElementById('app-plans').value.trim(),
+      }),
+    });
+    statusEl.style.color = 'var(--accent)';
+    statusEl.textContent = `${res.message} (номер заявки: ${res.id.slice(0, 8)})`;
+    statusEl.classList.remove('hidden');
+    e.target.reset();
+  } catch (err) {
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = err.message;
+    statusEl.classList.remove('hidden');
   }
 });
+
+// === Public Profile ===
+async function renderPublicProfile(username) {
+  const card = document.getElementById('profile-card');
+  card.innerHTML = '<div class="muted">Загрузка профиля NDZE ID…</div>';
+  try {
+    const res = await fetch(`/api/v1/public/u/${encodeURIComponent(username)}`);
+    if (!res.ok) {
+      card.innerHTML = `
+        <h2 style="margin-top:0">Профиль @${escapeHtml(username)} скрыт или не найден</h2>
+        <p class="muted">По умолчанию профили NDZE ID закрыты. Владелец может открыть страницу в настройках.</p>
+      `;
+      return;
+    }
+    const p = await res.json();
+    const initial = (p.displayName || p.username || 'N').slice(0, 1).toUpperCase();
+    const joined = p.createdAt
+      ? new Date(p.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' })
+      : '';
+
+    card.innerHTML = `
+      <div class="profile-header">
+        <div class="profile-avatar">
+          ${p.avatarUrl ? `<img src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.displayName)}" />` : `<span>${escapeHtml(initial)}</span>`}
+        </div>
+        <div>
+          <h1 style="margin:0;font-size:26px">${escapeHtml(p.displayName)}</h1>
+          <div class="muted">@${escapeHtml(p.username)}</div>
+          ${joined ? `<div class="small muted" style="margin-top:4px">В Мох с ${escapeHtml(joined)}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <span class="px-mini px-player">● PLAYER</span>
+        ${p.favoriteAnime ? `<span class="px-mini px-patron">★ ${escapeHtml(p.favoriteAnime)}</span>` : ''}
+      </div>
+      <p style="margin:0">${p.bio ? escapeHtml(p.bio) : '<span class="muted">Описание пока не добавлено.</span>'}</p>
+    `;
+  } catch {
+    card.innerHTML = '<h2 style="margin-top:0">Не удалось загрузить профиль</h2>';
+  }
+}
 
 document.getElementById('profile-search-form')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const val = document.getElementById('username-input')?.value.trim();
-  if (!val) return;
-  window.history.pushState({}, '', `/u/${encodeURIComponent(val)}`);
-  handleRoute();
+  if (val) navigate(`/u/${encodeURIComponent(val)}`);
 });
 
-window.addEventListener('popstate', handleRoute);
+// === Releases & Health ===
+async function hydrateReleaseLinks() {
+  const badge = document.getElementById('release-badge');
+  const status = document.getElementById('release-status');
+  const winBtn = document.getElementById('btn-win-exe');
+  const appImgBtn = document.getElementById('btn-linux-appimage');
+  const debBtn = document.getElementById('btn-linux-deb');
 
-handleRoute();
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+    if (!res.ok) throw new Error();
+    const rel = await res.json();
+    if (rel.tag_name && badge) badge.textContent = `Релиз ${rel.tag_name}`;
+    const assets = Array.isArray(rel.assets) ? rel.assets : [];
+    const exe = assets.find((a) => a.name.endsWith('.exe'));
+    const msi = assets.find((a) => a.name.endsWith('.msi'));
+    const appImage = assets.find((a) => a.name.endsWith('.AppImage'));
+    const deb = assets.find((a) => a.name.endsWith('.deb'));
+    if (winBtn && (exe || msi)) winBtn.href = (exe || msi).browser_download_url;
+    if (appImgBtn && appImage) appImgBtn.href = appImage.browser_download_url;
+    if (debBtn && deb) {
+      debBtn.href = deb.browser_download_url;
+      debBtn.textContent = 'Linux (.deb)';
+    }
+    if (status && assets.length) status.textContent = `${rel.tag_name} · файлов в релизе: ${assets.length}`;
+  } catch {
+    if (winBtn) winBtn.href = RELEASES_URL;
+    if (appImgBtn) appImgBtn.href = RELEASES_URL;
+    if (debBtn) debBtn.href = RELEASES_URL;
+  }
+}
+
+async function checkApiHealth() {
+  const pill = document.getElementById('api-health-pill');
+  try {
+    const res = await fetch('/health');
+    const data = await res.json();
+    if (pill && data.status === 'ok') pill.textContent = 'mox.ndze.fun онлайн';
+  } catch {
+    if (pill) pill.textContent = 'NDZE ID офлайн';
+  }
+}
+
+renderRoute();
 void restoreSession();
 void hydrateReleaseLinks();
 void checkApiHealth();
