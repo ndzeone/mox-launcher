@@ -22,6 +22,7 @@ const TOKEN = process.env.DISCORD_BOT_TOKEN;
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const APPLY_CHANNEL_ID = process.env.DISCORD_APPLY_CHANNEL_ID ?? '';
 const REVIEW_CHANNEL_ID = process.env.DISCORD_REVIEW_CHANNEL_ID ?? '';
+const APPROVED_ROLE_ID = process.env.DISCORD_APPROVED_ROLE_ID ?? '';
 const DATABASE_URL =
   process.env.DATABASE_URL ??
   'postgres://mokh:mokh_dev_password@postgres:5432/mokh';
@@ -375,6 +376,43 @@ client.on('interactionCreate', async (interaction) => {
       }
 
       const approved = nextStatus === 'approved';
+      let roleStatusText = '—';
+
+      // Automatically grant Discord role when approved
+      if (approved && APPROVED_ROLE_ID && interaction.guild) {
+        try {
+          let member = app.discord_user_id
+            ? await interaction.guild.members.fetch(app.discord_user_id).catch(() => null)
+            : null;
+
+          if (!member && app.discord_tag) {
+            const cleanTag = app.discord_tag.replace(/^@/, '').trim().toLowerCase();
+            if (cleanTag.length >= 2) {
+              const found = await interaction.guild.members
+                .search({ query: cleanTag, limit: 5 })
+                .catch(() => null);
+              member =
+                found?.find(
+                  (m) =>
+                    m.user.username.toLowerCase() === cleanTag ||
+                    m.user.globalName?.toLowerCase() === cleanTag
+                ) ?? null;
+            }
+          }
+
+          if (member) {
+            await member.roles.add(APPROVED_ROLE_ID, `Заявка ${app.minecraft_username} одобрена`);
+            roleStatusText = `✅ Выдана <@&${APPROVED_ROLE_ID}>`;
+          } else {
+            roleStatusText = '⚠️ Игрок ещё не на сервере Discord (выдай роль вручную после входа)';
+          }
+        } catch (roleErr) {
+          console.error('Failed to grant role:', roleErr);
+          roleStatusText =
+            '⚠️ Нет прав выдать роль (проверь, что роль бота выше выдаваемой и есть право Manage Roles)';
+        }
+      }
+
       const decidedEmbed = new EmbedBuilder()
         .setColor(approved ? MOSS_COLOR : DANGER_COLOR)
         .setAuthor({
@@ -394,6 +432,9 @@ client.on('interactionCreate', async (interaction) => {
           },
           { name: '🎟️ Тариф', value: passLabel(app.pass_type), inline: true },
           { name: '🛡️ Проверил', value: `<@${interaction.user.id}>`, inline: true },
+          ...(approved && APPROVED_ROLE_ID
+            ? [{ name: '🎭 Роль в Discord', value: roleStatusText, inline: false }]
+            : []),
           { name: '📖 О себе', value: app.about_text.slice(0, 500) || '—' },
           { name: '🏗️ Планы', value: app.plans_text.slice(0, 500) || '—' }
         )
