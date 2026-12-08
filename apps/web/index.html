@@ -6,7 +6,7 @@
     <title>Мох SMP — приватный ванильный сервер Minecraft</title>
     <meta
       name="description"
-      content="Приватный ванильный сервер Minecraft: уютное выживание с друзьями, проходки, роли, заявки, комьюнити в Discord, Twitch и YouTube."
+      content="Приватный ванильный сервер Minecraft Мох SMP: бесплатные заявки, магазин проходок, роли, правила, личный кабинет игрока и комьюнити."
     />
     <meta name="theme-color" content="#0C0E0D" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@600;700;800&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=5" />
+    <link rel="stylesheet" href="/styles.css?v=6" />
   </head>
   <body>
     <div class="bg-stage" aria-hidden="true">
@@ -38,20 +38,14 @@
 
         <nav class="nav-links" aria-label="Основная навигация">
           <a href="/" data-route="/" class="nav-link">Сервер</a>
-          <a href="/passes" data-route="/passes" class="nav-link">Проходки</a>
+          <a href="/apply" data-route="/apply" class="nav-link">Заявки</a>
+          <a href="/shop" data-route="/shop" class="nav-link">Магазин</a>
+          <a href="/rules" data-route="/rules" class="nav-link">Правила</a>
           <a href="/media" data-route="/media" class="nav-link">Медиа</a>
           <a href="/launcher" data-route="/launcher" class="nav-link">Лаунчер</a>
         </nav>
 
         <div class="nav-right">
-          <a
-            href="https://discord.gg/v8NZfKvxNa"
-            target="_blank"
-            rel="noreferrer"
-            class="btn btn-ghost btn-sm hide-mobile"
-          >
-            Discord
-          </a>
           <button type="button" id="topbar-auth-btn" class="btn btn-primary btn-sm">
             Кабинет
           </button>
@@ -59,7 +53,7 @@
       </div>
     </header>
 
-    <!-- ================= PAGE: HOME / PRIVATE VANILLA SERVER (/) ================= -->
+    <!-- ================= PAGE: HOME (/) ================= -->
     <main id="page-home" class="page-view">
       <section class="shell hero-wrap">
         <div class="hero-banner">
@@ -72,7 +66,7 @@
               <span class="sep">·</span>
               <span>Ваниль 1.21+</span>
               <span class="sep">·</span>
-              <span>Вход по заявке или проходке</span>
+              <span>Без грифа и pay-to-win</span>
             </div>
 
             <h1 class="hero-title">
@@ -81,30 +75,25 @@
             </h1>
 
             <p class="hero-subtitle">
-              Уютное выживание без грифа, приватов и pay-to-win. Масштабные постройки, живая
-              экономика, ивенты сезона и дружное комьюнити. Заходить можно с любого лаунчера.
+              Уютное выживание с друзьями, масштабные постройки, экономика на доверии и честная
+              ваниль. Попасть можно по бесплатной анкете или оформив проходку в магазине.
             </p>
 
             <div class="cta-group">
-              <a href="/passes" data-route="/passes" class="btn btn-primary btn-hero">
-                Купить проходку / Подать заявку
+              <a href="/apply" data-route="/apply" class="btn btn-primary btn-hero">
+                Подать бесплатную заявку
               </a>
-              <a
-                href="https://discord.gg/v8NZfKvxNa"
-                target="_blank"
-                rel="noreferrer"
-                class="btn btn-hero"
-              >
-                Наш Discord
+              <a href="/shop" data-route="/shop" class="btn btn-hero">
+                Магазин проходок
               </a>
-              <button type="button" class="btn btn-ghost btn-hero" id="home-open-account">
-                Мой кабинет
-              </button>
+              <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="btn btn-ghost btn-hero">
+                Discord
+              </a>
             </div>
           </div>
         </div>
 
-        <!-- Pixel RPG Roles -->
+        <!-- Roles -->
         <div class="section-spacer">
           <span class="eyebrow-tag">Иерархия и косметика</span>
           <h2>Роли и префиксы на сервере</h2>
@@ -124,25 +113,25 @@
           </div>
         </div>
 
-        <!-- Portal Cards: Passes, Media, Cobra2402 -->
+        <!-- Portal Cards -->
         <div class="portal-grid" style="margin-top:42px">
-          <a href="/passes" data-route="/passes" class="portal-card">
-            <img src="/assets/hero-garden.jpg" alt="Проходки и заявки" class="portal-img" />
+          <a href="/apply" data-route="/apply" class="portal-card">
+            <img src="/assets/hero-garden.jpg" alt="Бесплатные заявки" class="portal-img" />
             <div class="portal-scrim"></div>
             <div class="portal-body">
-              <span class="eyebrow-tag">Доступ на сезон</span>
-              <h3>Проходки и заявки</h3>
-              <p class="muted small">Бесплатная анкета в вайтлист или моментальная проходка Tier 1–3.</p>
+              <span class="eyebrow-tag">Бесплатный вход</span>
+              <h3>Заявка на вайтлист</h3>
+              <p class="muted small">Информация о бесплатных проходках, правила и анкета с уведомлением в Discord.</p>
             </div>
           </a>
 
-          <a href="/media" data-route="/media" class="portal-card">
-            <img src="/assets/fox-community.jpg" alt="Медиа и новости" class="portal-img" />
+          <a href="/shop" data-route="/shop" class="portal-card">
+            <img src="/assets/fox-community.jpg" alt="Магазин проходок" class="portal-img" />
             <div class="portal-scrim"></div>
             <div class="portal-body">
-              <span class="eyebrow-tag">Twitch · YouTube · Discord</span>
-              <h3>Медиа и новости</h3>
-              <p class="muted small">Стримы ndzesignal, ролики @ndzeone и @EZZZLOV, свежие анонсы сезона.</p>
+              <span class="eyebrow-tag">Поддержка хостинга</span>
+              <h3>Магазин проходок</h3>
+              <p class="muted small">Tier 1, Резидент Tier 2 и Патрон Tier 3 с пиксельными префиксами.</p>
             </div>
           </a>
 
@@ -157,49 +146,131 @@
           </a>
         </div>
 
-        <!-- Optional Side-Project Callout: Mokh Launcher -->
+        <!-- Optional Side Project Callout -->
         <div class="quick-strip" style="margin-top:26px">
           <div>
             <span class="eyebrow-tag">Отдельная разработка</span>
             <div style="font-size:17px;font-weight:700;margin-top:2px">Лаунчер Мох (по желанию)</div>
             <div class="muted small">
-              Мы также делаем собственный минималистичный лаунчер Minecraft для Windows и Linux — он полностью независим от сервера.
+              Наш независимый лаунчер Minecraft для Windows и Linux — сервер работает и без него, с любого обычного лаунчера.
             </div>
           </div>
-          <a href="/launcher" data-route="/launcher" class="btn">
-            Перейти к лаунчеру →
-          </a>
+          <a href="/launcher" data-route="/launcher" class="btn">К лаунчеру →</a>
         </div>
 
-        <!-- Quick Public Profile Search -->
+        <!-- Public Profile Search -->
         <div class="quick-strip" style="margin-top:14px">
           <div>
-            <strong style="font-size:15.5px">Профили игроков сайта</strong>
-            <div class="muted small">Найди публичную страницу участника проекта <code>/u/username</code></div>
+            <strong style="font-size:15.5px">Публичные профили игроков</strong>
+            <div class="muted small">Посмотри скин, донат-роль, соцсети и любимое аниме игрока <code>/u/username</code></div>
           </div>
           <form id="profile-search-form" class="inline-search">
-            <input
-              id="username-input"
-              type="text"
-              placeholder="Введите username…"
-              pattern="[a-zA-Z0-9_]{3,24}"
-              required
-            />
+            <input id="username-input" type="text" placeholder="Введите username…" pattern="[a-zA-Z0-9_]{3,24}" required />
             <button type="submit" class="btn btn-primary btn-sm">Открыть /u/</button>
           </form>
         </div>
       </section>
     </main>
 
-    <!-- ================= PAGE: PASSES & APPLY (/passes) ================= -->
-    <main id="page-passes" class="page-view hidden">
+    <!-- ================= PAGE: FREE APPLICATIONS (/apply) ================= -->
+    <main id="page-apply" class="page-view hidden">
       <section class="shell subpage">
         <div class="subpage-head">
-          <span class="eyebrow-tag">Доступ на приватный сервер</span>
-          <h1>Проходки и заявки на сезон</h1>
+          <span class="eyebrow-tag">Бесплатный вход по анкете</span>
+          <h1>Бесплатные проходки на Мох SMP</h1>
           <p class="muted lead">
-            Выбери бесплатную заявку на вайтлист или поддержи хостинг проходкой Tier 1–3.
-            Статус заявки отображается в твоём <a href="/account" data-route="/account" class="text-btn">личном кабинете</a>.
+            Любой адекватный игрок может попасть на наш приватный сервер абсолютно бесплатно.
+            Заявки проверяются администрацией в Discord — ответ обычно приходит в течение 24 часов.
+          </p>
+        </div>
+
+        <div class="bento" style="margin-bottom:28px">
+          <article class="bento-card">
+            <h3>1. Как работает бесплатная проходка</h3>
+            <p class="muted">
+              Заполни анкету ниже (или через плашку бота в Discord). После одобрения ты автоматически
+              получаешь роль игрока на сервере Discord, доступ ко всем каналам и попадаешь в вайтлист.
+            </p>
+          </article>
+          <article class="bento-card">
+            <h3>2. Отдельные правила бесплатных проходок</h3>
+            <p class="muted">
+              • Честная и подробная анкета (заявки «просто поиграть» отклоняются).<br />
+              • 1 человек = 1 аккаунт (передача и твинки запрещены).<br />
+              • Испытательный срок 7 дней и базовая активность (не пропадать более 21 дня без предупреждения).
+            </p>
+          </article>
+          <article class="bento-card">
+            <h3>3. Нужен вход без ожидания?</h3>
+            <p class="muted">
+              Если хочешь поддержать оплату хостинга и получить косметический префикс + приоритетное
+              добавление, загляни в <a href="/shop" data-route="/shop" class="text-btn">Магазин проходок →</a>
+            </p>
+          </article>
+        </div>
+
+        <div class="split-server-bottom">
+          <div class="card">
+            <span class="eyebrow-tag">Бесплатная анкета</span>
+            <h2 style="margin:4px 0 8px">Подать бесплатную заявку</h2>
+            <p class="muted small" style="margin-bottom:18px">
+              Заявка сразу прилетит в канал модерации Discord. Войди в <a href="/account" data-route="/account" class="text-btn">Кабинет</a>, чтобы видеть статус заявки на сайте.
+            </p>
+
+            <form id="free-apply-form">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="free-nick">Ник в Minecraft</label>
+                  <input id="free-nick" type="text" required pattern="[a-zA-Z0-9_]{3,16}" placeholder="Steve_123" />
+                </div>
+                <div class="field">
+                  <label for="free-discord">Твой Discord (username)</label>
+                  <input id="free-discord" type="text" required placeholder="@username" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="free-age">Возраст</label>
+                <input id="free-age" type="number" min="10" max="99" placeholder="18" />
+              </div>
+              <div class="field">
+                <label for="free-about">Расскажи о себе</label>
+                <textarea id="free-about" rows="3" required minlength="10" placeholder="Опыт в Minecraft, почему хочешь на приватный ванильный сервер…"></textarea>
+              </div>
+              <div class="field">
+                <label for="free-plans">Планы на сезон</label>
+                <textarea id="free-plans" rows="3" required minlength="10" placeholder="Какие постройки, фермы, магазины или ивенты хочешь сделать?"></textarea>
+              </div>
+              <p class="small muted" style="margin:0 0 12px">
+                Отправляя анкету, ты соглашаешься с <a href="/rules" data-route="/rules" class="text-btn">правилами сервера и бесплатных проходок</a> и <a href="/privacy" data-route="/privacy" class="text-btn">политикой конфиденциальности</a>.
+              </p>
+              <p id="free-app-status" class="form-status hidden"></p>
+              <button type="submit" class="btn btn-primary" style="width:100%">Отправить бесплатную заявку</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow-tag">Полезно знать</span>
+            <h3 style="margin:6px 0 10px">Что ускорит одобрение?</h3>
+            <ul class="tier-list" style="margin-bottom:18px">
+              <li>Заранее зайди на наш <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord-сервер</a> — бот сможет автоматически выдать тебе роль сразу после нажатия «Принять».</li>
+              <li>Напиши 2–3 осмысленных предложения о себе и планах на сезон.</li>
+              <li>Укажи точный игровой ник, с которого будешь заходить.</li>
+            </ul>
+            <a href="/rules" data-route="/rules" class="btn" style="width:100%">Читать все правила</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: PAID SHOP (/shop) ================= -->
+    <main id="page-shop" class="page-view hidden">
+      <section class="shell subpage">
+        <div class="subpage-head">
+          <span class="eyebrow-tag">Магазин и поддержка сервера</span>
+          <h1>Магазин проходок Мох SMP</h1>
+          <p class="muted lead">
+            Все средства идут на оплату мощного хостинга и развитие сервера. Никакого pay-to-win — только
+            быстрый вход в вайтлист и красивые косметические префиксы в чате и профиле.
           </p>
         </div>
 
@@ -209,13 +280,11 @@
             <h3>Проходка на сезон</h3>
             <div class="tier-price">149 ₽ <span>/ сезон</span></div>
             <ul class="tier-list">
-              <li>Быстрое добавление в вайтлист</li>
+              <li>Приоритетное добавление в вайтлист</li>
               <li>Роль <span class="px-mini px-player">PLAYER</span> на сервере и в Discord</li>
-              <li>Участие во всех ивентах сезона</li>
+              <li>Отображение статуса в профиле на сайте</li>
             </ul>
-            <button type="button" class="btn btn-primary" data-select-pass="tier1">
-              Выбрать Tier 1
-            </button>
+            <button type="button" class="btn btn-primary" data-select-shop="tier1">Выбрать Tier 1</button>
           </article>
 
           <article class="tier-card tier-2 featured">
@@ -224,13 +293,10 @@
             <div class="tier-price">299 ₽ <span>/ сезон</span></div>
             <ul class="tier-list">
               <li>Всё из Tier 1 + приоритетная поддержка</li>
-              <li>Косметический префикс <span class="px-mini px-resident">RESIDENT</span></li>
-              <li>Свой цвет ника в чате и Discord</li>
-              <li>Участие в голосованиях за обновления</li>
+              <li>Пиксельный префикс <span class="px-mini px-resident">RESIDENT</span> в игре и профиле</li>
+              <li>Выбор цвета ника и голосования за ивенты</li>
             </ul>
-            <button type="button" class="btn btn-primary" data-select-pass="tier2">
-              Выбрать Tier 2
-            </button>
+            <button type="button" class="btn btn-primary" data-select-shop="tier2">Выбрать Tier 2</button>
           </article>
 
           <article class="tier-card tier-3">
@@ -238,106 +304,129 @@
             <h3>Патрон проекта</h3>
             <div class="tier-price">599 ₽ <span>/ сезон</span></div>
             <ul class="tier-list">
-              <li>Всё из Tier 2 + максимальная поддержка хостинга</li>
-              <li>Уникальный префикс <span class="px-mini px-patron">PATRON</span></li>
-              <li>Упоминание на сайте и в спавн-холле</li>
+              <li>Всё из Tier 2 + максимальная поддержка хоста</li>
+              <li>Уникальный бейдж <span class="px-mini px-patron">PATRON</span> на сервере и на <code>/u/username</code></li>
               <li>+1 гостевая проходка для друга</li>
             </ul>
-            <button type="button" class="btn" data-select-pass="tier3">
-              Выбрать Tier 3
-            </button>
+            <button type="button" class="btn" data-select-shop="tier3">Выбрать Tier 3</button>
           </article>
         </div>
 
-        <div class="section-spacer split-server-bottom" id="apply-form-block">
+        <div class="section-spacer split-server-bottom" id="shop-order-block">
           <div class="card">
-            <span class="eyebrow-tag">Анкета игрока</span>
-            <h2 style="margin:0 0 8px">Подать заявку / оформить проходку</h2>
-            <p class="muted small" style="margin-bottom:18px">
-              Войди в кабинет перед отправкой, чтобы отслеживать статус своей проходки прямо на сайте.
+            <span class="eyebrow-tag">Оформление платной проходки</span>
+            <h2 style="margin:4px 0 8px">Заказ проходки</h2>
+            <p class="muted small" style="margin-bottom:16px">
+              Оставь заявку на выбранный тариф — она сразу улетит администратору в Discord для подтверждения и выдачи проходки + бейджа в профиле.
             </p>
 
-            <form id="server-apply-form">
+            <form id="shop-order-form">
               <div class="form-grid">
                 <div class="field">
-                  <label for="app-nick">Ник в Minecraft</label>
-                  <input id="app-nick" type="text" required pattern="[a-zA-Z0-9_]{3,16}" placeholder="Steve_123" />
+                  <label for="shop-nick">Ник в Minecraft</label>
+                  <input id="shop-nick" type="text" required pattern="[a-zA-Z0-9_]{3,16}" placeholder="Steve_123" />
                 </div>
                 <div class="field">
-                  <label for="app-discord">Discord (username)</label>
-                  <input id="app-discord" type="text" required placeholder="@username" />
-                </div>
-              </div>
-
-              <div class="form-grid">
-                <div class="field">
-                  <label for="app-age">Возраст</label>
-                  <input id="app-age" type="number" min="10" max="99" placeholder="18" />
-                </div>
-                <div class="field">
-                  <label for="app-pass">Формат входа</label>
-                  <select id="app-pass">
-                    <option value="free_application">Бесплатная заявка на вайтлист</option>
-                    <option value="tier1">Проходка Tier 1 (149 ₽)</option>
-                    <option value="tier2">Резидент Tier 2 (299 ₽)</option>
-                    <option value="tier3">Патрон Tier 3 (599 ₽)</option>
-                  </select>
+                  <label for="shop-discord">Discord (username)</label>
+                  <input id="shop-discord" type="text" required placeholder="@username" />
                 </div>
               </div>
 
               <div class="field">
-                <label for="app-about">Расскажи о себе</label>
-                <textarea id="app-about" rows="2" required minlength="10" placeholder="Опыт в Minecraft, любимый стиль игры…"></textarea>
+                <label for="shop-tier">Выбранный тариф</label>
+                <select id="shop-tier">
+                  <option value="tier1">Проходка Tier 1 — 149 ₽ / сезон</option>
+                  <option value="tier2">Резидент Tier 2 — 299 ₽ / сезон</option>
+                  <option value="tier3">Патрон Tier 3 — 599 ₽ / сезон</option>
+                </select>
               </div>
 
               <div class="field">
-                <label for="app-plans">Планы на сезон</label>
-                <textarea id="app-plans" rows="2" required minlength="10" placeholder="Что хочешь построить или сделать на сервере?"></textarea>
+                <label for="shop-comment">Комментарий к заказу (например, ник друга для Tier 3)</label>
+                <textarea id="shop-comment" rows="2" required minlength="10" placeholder="Оплачу через СБП / перевод по реквизитам, готов к игре!"></textarea>
               </div>
 
               <p class="small muted" style="margin:0 0 12px">
-                Отправляя заявку, ты соглашаешься с
-                <a href="/terms" data-route="/terms" class="text-btn">правилами проекта</a>,
-                <a href="/sales" data-route="/sales" class="text-btn">политикой продаж</a> и
-                <a href="/privacy" data-route="/privacy" class="text-btn">политикой конфиденциальности</a>.
+                Оформляя заказ, ты соглашаешься с <a href="/sales" data-route="/sales" class="text-btn">Политикой продаж, возвратов и реквизитами</a> и <a href="/rules" data-route="/rules" class="text-btn">правилами сервера</a>.
               </p>
-
-              <p id="app-status" class="form-status hidden"></p>
-              <button type="submit" class="btn btn-primary" style="width:100%">
-                Отправить заявку
-              </button>
+              <p id="shop-order-status" class="form-status hidden"></p>
+              <button type="submit" class="btn btn-primary" style="width:100%">Оформить заказ проходки</button>
             </form>
           </div>
 
-          <div class="subproject-card">
-            <img src="/assets/ship-subproject.jpg" alt="Подпроект с Cobra2402" class="subproject-img" />
-            <div class="subproject-body">
-              <span class="eyebrow-tag">Совместный подпроект</span>
-              <h2 style="margin:0 0 8px">Проект совместно с Cobra2402</h2>
-              <p class="muted">
-                Отдельный совместный Minecraft-подпроект с <strong>Cobra2402</strong>: свои ивенты,
-                эксперименты и комьюнити в отдельном Discord.
-              </p>
-              <div class="cta-group" style="margin-top:16px">
-                <a href="https://discord.gg/cT5pXzQw93" target="_blank" rel="noreferrer" class="btn btn-primary">
-                  Discord подпроекта Cobra2402
-                </a>
-              </div>
+          <div class="card">
+            <span class="eyebrow-tag">Прозрачность и реквизиты</span>
+            <h3 style="margin:6px 0 10px">Информация об оплате</h3>
+            <p class="muted small" style="margin-bottom:12px">
+              Получатель: <strong>ГОРДИЕНКО ЕГОР АЛЕКСАНДРОВИЧ</strong><br />
+              Банк: УЛЬЯНОВСКОЕ ОТДЕЛЕНИЕ №8588 ПАО СБЕРБАНК<br />
+              Валюта: Российский рубль (RUB)
+            </p>
+            <p class="muted small" style="margin-bottom:16px">
+              Полные банковские реквизиты, условия возврата и юридическая информация находятся на странице политики продаж.
+            </p>
+            <div class="cta-group">
+              <a href="/sales" data-route="/sales" class="btn btn-sm">Полные реквизиты и оферта</a>
+              <a href="/apply" data-route="/apply" class="btn btn-ghost btn-sm">Нужна бесплатная заявка?</a>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- ================= PAGE: MEDIA & NEWS (/media) ================= -->
+    <!-- ================= PAGE: FULL RULES (/rules) ================= -->
+    <main id="page-rules" class="page-view hidden">
+      <section class="shell subpage legal-doc">
+        <span class="eyebrow-tag">Официальный свод правил</span>
+        <h1>Правила сервера Мох SMP и бесплатных проходок</h1>
+        <p class="muted">Эти же правила продублированы ботом в Discord-канале правил. Незнание правил не освобождает от ответственности.</p>
+
+        <h2>1. Общие правила общения и комьюнити</h2>
+        <ul>
+          <li>Запрещены оскорбления, травля, дискриминация, провокации и токсичное поведение в чате Minecraft, войсе и Discord.</li>
+          <li>Запрещён спам, флуд, реклама сторонних серверов и NSFW-контент.</li>
+          <li>Уважай других игроков и администрацию — любые споры решаются спокойно в тикете Discord.</li>
+        </ul>
+
+        <h2>2. Запрет грифа и воровства</h2>
+        <ul>
+          <li><strong>Строго запрещены:</strong> разрушение чужих построек, воровство из сундуков, ловушки и убийство игроков без взаимного согласия.</li>
+          <li>Убийство приручённых животных и именных мобов других игроков приравнивается к грифу.</li>
+          <li>Если случайно сломал чужой блок — восстанови его или напиши владельцу.</li>
+        </ul>
+
+        <h2>3. Честная ваниль (читы и моды)</h2>
+        <ul>
+          <li><strong>Запрещены:</strong> читы, x-ray, дюпы, багоюз, лаг-машины, фрикамера для поиска баз/сундуков.</li>
+          <li><strong>Разрешены:</strong> моды оптимизации (Sodium, Lithium, Iris, FerriteCore), шейдеры, ресурспаки, ReplayMod и косметические моды.</li>
+        </ul>
+
+        <h2>4. Территории и постройки</h2>
+        <ul>
+          <li>Соблюдай дистанцию минимум 150–200 блоков от чужих баз, если не договорился о соседстве.</li>
+          <li>Не оставляй столбы, коробки из земли и недорубленные деревья на спавне и общих территориях.</li>
+        </ul>
+
+        <h2>5. Отдельные правила для бесплатных проходок</h2>
+        <ul>
+          <li><strong>Качественная анкета:</strong> указывай реальный ник и основной Discord, описывай планы на сезон. Формальные заявки отклоняются.</li>
+          <li><strong>Один человек — один аккаунт:</strong> передача бесплатной проходки и твинки запрещены.</li>
+          <li><strong>Испытательный срок 7 дней:</strong> при нарушении правил в первую неделю доступ отзывается без права повторной бесплатной заявки в этом сезоне.</li>
+          <li><strong>Активность:</strong> при отсутствии на сервере более 21 дня без предупреждения слот может быть освобождён.</li>
+        </ul>
+
+        <h2>6. Наказания и апелляции</h2>
+        <p>Лёгкие нарушения — предупреждение или откат. Гриф, читы и воровство — перманентный бан без возврата проходки. Апелляции принимаются в тикетах нашего <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord</a>.</p>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: MEDIA (/media) ================= -->
     <main id="page-media" class="page-view hidden">
       <section class="shell subpage">
         <div class="subpage-head">
           <span class="eyebrow-tag">Каналы, стримы и комьюнити</span>
           <h1>Медиа и новости проекта</h1>
-          <p class="muted lead">
-            Стримы, видео, анонсы сезона и жизнь нашего приватного сервера на YouTube, Twitch и в Discord.
-          </p>
+          <p class="muted lead">Стримы, видео, анонсы сезона и жизнь нашего приватного сервера.</p>
         </div>
 
         <div class="social-grid">
@@ -347,28 +436,24 @@
             <p class="muted small">Прямые эфиры, стройки на приватном сервере и общение с комьюнити.</p>
             <span class="sc-cta">Смотреть стрим →</span>
           </a>
-
           <a href="https://www.youtube.com/@ndzeone" target="_blank" rel="noreferrer" class="social-card sc-yt">
             <div class="sc-badge">YOUTUBE</div>
             <h3>@ndzeone</h3>
             <p class="muted small">Видео по Minecraft, хроники сезона и обзоры построек.</p>
             <span class="sc-cta">Открыть канал →</span>
           </a>
-
           <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="social-card sc-ds">
             <div class="sc-badge">DISCORD</div>
             <h3>Основной Discord</h3>
             <p class="muted small">Новости сервера, выдача проходок, войс-чаты и общение игроков.</p>
             <span class="sc-cta">Присоединиться →</span>
           </a>
-
           <a href="https://discord.gg/cT5pXzQw93" target="_blank" rel="noreferrer" class="social-card sc-cobra">
             <div class="sc-badge">ПОДПРОЕКТ</div>
             <h3>Совместно с Cobra2402</h3>
             <p class="muted small">Наш совместный подпроект с Cobra2402: отдельные миры и события.</p>
             <span class="sc-cta">Discord подпроекта →</span>
           </a>
-
           <a href="https://www.youtube.com/@EZZZLOV" target="_blank" rel="noreferrer" class="social-card sc-friend">
             <div class="sc-badge">ДРУГ · YOUTUBE</div>
             <h3>@EZZZLOV</h3>
@@ -385,32 +470,24 @@
               <img src="/assets/server-base.jpg" alt="Набор на ванильный сервер" />
               <div class="news-body">
                 <div class="news-meta"><span>Приватный SMP</span> · <span>Набор открыт</span></div>
-                <h3>Открыт приём заявок и проходок на сезон</h3>
-                <p class="muted small">
-                  Подавай бесплатную заявку или поддержи сервер проходкой Tier 1–3 на странице «Проходки».
-                </p>
+                <h3>Разделены бесплатные заявки и магазин проходок</h3>
+                <p class="muted small">Бесплатная анкета доступна на /apply, а платные тарифы Tier 1–3 — в магазине /shop.</p>
               </div>
             </article>
-
             <article class="news-card">
               <img src="/assets/fox-community.jpg" alt="Стримы и видео" />
               <div class="news-body">
                 <div class="news-meta"><span>Twitch &amp; YouTube</span> · <span>Комьюнити</span></div>
                 <h3>Стримы ndzesignal и совместки с EZZZLOV и Cobra2402</h3>
-                <p class="muted small">
-                  Заходи на эфиры Twitch, смотри ролики на @ndzeone и @EZZZLOV и присоединяйся к Discord.
-                </p>
+                <p class="muted small">Заходи на эфиры Twitch, подписывайся на @ndzeone и @EZZZLOV и заглядывай в Discord.</p>
               </div>
             </article>
-
             <article class="news-card">
               <img src="/assets/hero-garden.jpg" alt="Лаунчер Мох" />
               <div class="news-body">
                 <div class="news-meta"><span>Отдельная разработка</span> · <span>v0.1.2</span></div>
                 <h3>Вышел наш сторонний лаунчер Мох</h3>
-                <p class="muted small">
-                  По желанию можно скачать наш минималистичный лаунчер на странице «Лаунчер» — сервер работает и без него.
-                </p>
+                <p class="muted small">Скачать лаунчер по желанию можно на странице /launcher — играть можно и с обычного клиента.</p>
               </div>
             </article>
           </div>
@@ -426,87 +503,26 @@
           <h1>Лаунчер Мох</h1>
           <p class="muted lead">
             Независимый открытый лаунчер Minecraft Java Edition на Tauri 2 + Rust для Windows и Linux (включая CachyOS).
-            <strong>Он не обязателен для игры на нашем приватном сервере</strong> — это отдельная удобная разработка для сборок, Modrinth и <code>.mrpack</code>.
+            <strong>Не обязателен для входа на наш приватный сервер.</strong>
           </p>
-
           <div class="cta-group" style="margin-top:22px">
-            <a
-              id="btn-win-exe"
-              href="https://github.com/ndzeone/mox-launcher/releases/latest"
-              class="btn btn-primary btn-hero"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Скачать для Windows (.exe)
-            </a>
-            <a
-              id="btn-linux-appimage"
-              href="https://github.com/ndzeone/mox-launcher/releases/latest"
-              class="btn btn-hero"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Скачать для Linux (.AppImage)
-            </a>
-            <a
-              id="btn-linux-deb"
-              href="https://github.com/ndzeone/mox-launcher/releases/latest"
-              class="btn btn-ghost btn-hero"
-              target="_blank"
-              rel="noreferrer"
-            >
-              .deb / .rpm / GitHub
-            </a>
+            <a id="btn-win-exe" href="https://github.com/ndzeone/mox-launcher/releases/latest" class="btn btn-primary btn-hero" target="_blank" rel="noreferrer">Скачать для Windows (.exe)</a>
+            <a id="btn-linux-appimage" href="https://github.com/ndzeone/mox-launcher/releases/latest" class="btn btn-hero" target="_blank" rel="noreferrer">Linux (.AppImage)</a>
+            <a id="btn-linux-deb" href="https://github.com/ndzeone/mox-launcher/releases/latest" class="btn btn-ghost btn-hero" target="_blank" rel="noreferrer">.deb / .rpm / GitHub</a>
           </div>
-          <p class="muted small" id="release-status" style="margin-top:10px">
-            Исходный код открыт на GitHub (ndzeone/mox-launcher).
-          </p>
-        </div>
-
-        <div class="bento">
-          <article class="bento-card span-2">
-            <h3>Изолированные сборки + Modrinth + .mrpack</h3>
-            <p class="muted">
-              У каждой сборки своя папка, версия игры, загрузчик (Vanilla, Fabric, Forge, NeoForge),
-              поиск модов Modrinth с показом зависимостей и экспорт <code>.mrpack</code> без ключей и сессий.
-            </p>
-          </article>
-          <article class="bento-card">
-            <h3>Подбор Java и проверка SHA-1</h3>
-            <p class="muted">
-              Автопоиск системной Java, установка Adoptium Temurin (8/17/21) в один клик и восстановление файлов.
-            </p>
-          </article>
-          <article class="bento-card">
-            <h3>Бэкапы миров</h3>
-            <p class="muted">
-              Ручные копии миров и автоматическая страховочная копия перед восстановлением.
-            </p>
-          </article>
-          <article class="bento-card">
-            <h3>Избранные серверы</h3>
-            <p class="muted">
-              Живой пинг, онлайн игроков и быстрый вход прямо на сервер с главного экрана.
-            </p>
-          </article>
-          <article class="bento-card">
-            <h3>Понятные отчёты о сбоях</h3>
-            <p class="muted">
-              Определение вероятной причины краша и копирование отчёта без токенов, почты и личных путей.
-            </p>
-          </article>
+          <p class="muted small" id="release-status" style="margin-top:10px">Открытый код на GitHub (ndzeone/mox-launcher).</p>
         </div>
       </section>
     </main>
 
-    <!-- ================= PAGE: SITE ACCOUNT & PASSES (/account) ================= -->
+    <!-- ================= PAGE: 10-FEATURE PLAYER CABINET (/account) ================= -->
     <main id="page-account" class="page-view hidden">
       <section class="shell subpage">
         <div class="subpage-head">
           <span class="eyebrow-tag">Личный кабинет игрока</span>
-          <h1>Аккаунт и проходка на сервер</h1>
+          <h1>Мой профиль и проходка</h1>
           <p class="muted lead">
-            Управляй своим профилем на сайте, настройками публичной страницы <code>/u/username</code> и статусом проходки на приватный сервер.
+            Управляй скином, соцсетями, статусом доната, публичной страницей <code>/u/username</code>, заявками и активными устройствами.
           </p>
         </div>
 
@@ -519,107 +535,132 @@
 
           <form id="register-form">
             <div class="form-grid">
-              <div class="field">
-                <label for="reg-email">Почта</label>
-                <input id="reg-email" type="email" required placeholder="you@example.com" />
-              </div>
-              <div class="field">
-                <label for="reg-username">Username (для /u/username)</label>
-                <input id="reg-username" type="text" required pattern="[a-zA-Z0-9_]{3,24}" placeholder="ndze" />
-              </div>
+              <div class="field"><label for="reg-email">Почта</label><input id="reg-email" type="email" required placeholder="you@example.com" /></div>
+              <div class="field"><label for="reg-username">Username</label><input id="reg-username" type="text" required pattern="[a-zA-Z0-9_]{3,24}" placeholder="ndze" /></div>
             </div>
             <div class="form-grid">
-              <div class="field">
-                <label for="reg-display">Отображаемое имя</label>
-                <input id="reg-display" type="text" placeholder="NDZE" />
-              </div>
-              <div class="field">
-                <label for="reg-anime">Любимое аниме</label>
-                <input id="reg-anime" type="text" placeholder="Необязательно" />
-              </div>
+              <div class="field"><label for="reg-display">Отображаемое имя</label><input id="reg-display" type="text" placeholder="NDZE" /></div>
+              <div class="field"><label for="reg-anime">Любимое аниме</label><input id="reg-anime" type="text" placeholder="Необязательно" /></div>
             </div>
-            <div class="field">
-              <label for="reg-password">Пароль (от 8 символов)</label>
-              <input id="reg-password" type="password" required minlength="8" placeholder="••••••••" />
-            </div>
+            <div class="field"><label for="reg-password">Пароль (от 8 символов)</label><input id="reg-password" type="password" required minlength="8" placeholder="••••••••" /></div>
             <p class="form-error hidden" id="reg-error"></p>
             <button type="submit" class="btn btn-primary" style="width:100%">Создать аккаунт</button>
           </form>
 
           <form id="login-form" class="hidden">
-            <div class="field">
-              <label for="login-email">Почта</label>
-              <input id="login-email" type="email" required placeholder="you@example.com" />
-            </div>
-            <div class="field">
-              <label for="login-password">Пароль</label>
-              <input id="login-password" type="password" required placeholder="••••••••" />
-            </div>
+            <div class="field"><label for="login-email">Почта</label><input id="login-email" type="email" required placeholder="you@example.com" /></div>
+            <div class="field"><label for="login-password">Пароль</label><input id="login-password" type="password" required placeholder="••••••••" /></div>
             <p class="form-error hidden" id="login-error"></p>
             <button type="submit" class="btn btn-primary" style="width:100%">Войти в кабинет</button>
           </form>
         </div>
 
-        <!-- Signed-in Account Dashboard -->
-        <div id="account-authed" class="split-server-bottom hidden">
-          <!-- Profile Settings -->
-          <div class="card">
-            <div class="cab-header">
-              <div class="profile-avatar sm" id="cab-avatar">N</div>
-              <div style="flex:1;min-width:0">
-                <strong id="cab-display-title">NDZE</strong>
-                <div class="small muted" id="cab-email-sub">you@example.com</div>
+        <!-- Signed-in 10-Feature Dashboard -->
+        <div id="account-authed" class="hidden">
+          <!-- Top Player Identity Banner (Features 1, 2, 7, 10) -->
+          <div class="card cabinet-hero-card">
+            <div class="cab-hero-left">
+              <div class="profile-avatar" id="cab-avatar">N</div>
+              <img id="cab-mc-head" class="mc-head-badge hidden" alt="Скин Minecraft" />
+              <div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <h2 id="cab-display-title" style="margin:0">NDZE</h2>
+                  <span id="cab-donate-badge" class="px-mini px-player">● PLAYER</span>
+                </div>
+                <div class="muted small" id="cab-email-sub">you@example.com</div>
+                <div class="small" id="cab-mood-preview" style="color:var(--accent);margin-top:4px"></div>
               </div>
-              <button type="button" class="btn btn-sm btn-danger" id="cab-logout-btn">Выйти</button>
             </div>
 
-            <form id="cab-profile-form" style="margin-top:18px">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="cab-display">Отображаемое имя</label>
-                  <input id="cab-display" type="text" required />
-                </div>
-                <div class="field">
-                  <label for="cab-username">Username</label>
-                  <input id="cab-username" type="text" required pattern="[a-zA-Z0-9_]{3,24}" />
-                </div>
-              </div>
-              <div class="field">
-                <label for="cab-anime">Любимое аниме</label>
-                <input id="cab-anime" type="text" placeholder="Укажи любимый тайтл…" />
-              </div>
-              <div class="field">
-                <label for="cab-bio">О себе</label>
-                <input id="cab-bio" type="text" placeholder="Строитель, редстоунер или просто чилю в ванили…" />
-              </div>
-              <div class="field">
-                <label for="cab-avatar-file">Аватар (PNG, JPEG, WebP до 2 МБ)</label>
-                <input id="cab-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
-              </div>
-              <label class="checkbox-row">
-                <input id="cab-public" type="checkbox" />
-                <span>
-                  Открыть публичный профиль
-                  <a id="cab-public-link" href="/u/ndze" data-route="/u/ndze" class="text-btn">/u/ndze</a>
-                </span>
-              </label>
-              <p class="form-status hidden" id="cab-status"></p>
-              <button type="submit" class="btn btn-primary">Сохранить настройки</button>
-            </form>
+            <div class="cta-group">
+              <button type="button" class="btn btn-sm" id="cab-copy-profile-btn">Скопировать /u/</button>
+              <button type="button" class="btn btn-sm" id="cab-copy-ip-btn">Скопировать адрес сервера</button>
+              <button type="button" class="btn btn-sm btn-danger" id="cab-logout-btn">Выйти</button>
+            </div>
           </div>
 
-          <!-- Server Pass Status Card -->
-          <div class="card">
-            <span class="eyebrow-tag">Приватный сервер</span>
-            <h2 style="margin:6px 0 10px">Моя проходка и заявки</h2>
-            <div id="my-passes-box" class="muted small">Загрузка статуса проходки…</div>
-            <div class="cta-group" style="margin-top:18px">
-              <a href="/passes" data-route="/passes" class="btn btn-primary btn-sm">
-                Подать заявку / Купить проходку
-              </a>
-              <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="btn btn-sm">
-                Тикет в Discord
-              </a>
+          <div class="split-server-bottom" style="margin-top:18px">
+            <!-- Left: Profile, Skin, Play Style, Anime, Socials, Avatar, Privacy (Features 3, 4, 5, 6, 7) -->
+            <div class="card">
+              <span class="eyebrow-tag">Настройки профиля и соцсетей</span>
+              <h3 style="margin:6px 0 14px">Личные данные и ссылки</h3>
+
+              <form id="cab-profile-form">
+                <div class="form-grid">
+                  <div class="field"><label for="cab-display">Отображаемое имя</label><input id="cab-display" type="text" required /></div>
+                  <div class="field"><label for="cab-username">Username (/u/username)</label><input id="cab-username" type="text" required pattern="[a-zA-Z0-9_]{3,24}" /></div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field"><label for="cab-mc-nick">Ник в Minecraft (для скина)</label><input id="cab-mc-nick" type="text" pattern="^$|^[a-zA-Z0-9_]{3,16}$" placeholder="Steve_123" /></div>
+                  <div class="field">
+                    <label for="cab-playstyle">Стиль игры на сервере</label>
+                    <select id="cab-playstyle">
+                      <option value="">Не выбран</option>
+                      <option value="Строитель">🏗️ Строитель</option>
+                      <option value="Редстоунер">⚡ Редстоунер</option>
+                      <option value="Исследователь">🧭 Исследователь</option>
+                      <option value="Торговец">💎 Торговец</option>
+                      <option value="Фермер">🌾 Фермер</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field"><label for="cab-mood">Статус / настроение</label><input id="cab-mood" type="text" maxlength="80" placeholder="Строю базу на спавне…" /></div>
+                  <div class="field"><label for="cab-anime">Любимое аниме</label><input id="cab-anime" type="text" placeholder="Название тайтла" /></div>
+                </div>
+
+                <div class="field"><label for="cab-bio">О себе</label><input id="cab-bio" type="text" placeholder="Пара слов о себе для публичного профиля…" /></div>
+
+                <div class="eyebrow-tag" style="margin:12px 0 8px">Социальные сети (отображаются в профиле)</div>
+                <div class="form-grid">
+                  <div class="field"><label for="cab-soc-discord">Discord</label><input id="cab-soc-discord" type="text" placeholder="@username" /></div>
+                  <div class="field"><label for="cab-soc-twitch">Twitch</label><input id="cab-soc-twitch" type="text" placeholder="https://twitch.tv/..." /></div>
+                </div>
+                <div class="form-grid">
+                  <div class="field"><label for="cab-soc-youtube">YouTube</label><input id="cab-soc-youtube" type="text" placeholder="https://youtube.com/@..." /></div>
+                  <div class="field"><label for="cab-soc-telegram">Telegram</label><input id="cab-soc-telegram" type="text" placeholder="@username или t.me/..." /></div>
+                </div>
+
+                <div class="field"><label for="cab-avatar-file">Загрузить аватар (PNG, JPEG, WebP до 2 МБ)</label><input id="cab-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" /></div>
+
+                <label class="checkbox-row">
+                  <input id="cab-public" type="checkbox" />
+                  <span>Публичный профиль <a id="cab-public-link" href="/u/ndze" data-route="/u/ndze" class="text-btn">/u/ndze</a></span>
+                </label>
+
+                <p class="form-status hidden" id="cab-status"></p>
+                <button type="submit" class="btn btn-primary" style="width:100%">Сохранить профиль</button>
+              </form>
+            </div>
+
+            <!-- Right: Passes History + Active Sessions + Quick Actions (Features 8, 9, 10) -->
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div class="card">
+                <span class="eyebrow-tag">Проходка и донат</span>
+                <h3 style="margin:6px 0 12px">Мои заявки и статус</h3>
+                <div id="my-passes-box" class="muted small">Загрузка…</div>
+                <div class="cta-group" style="margin-top:14px">
+                  <a href="/apply" data-route="/apply" class="btn btn-sm">Бесплатная заявка</a>
+                  <a href="/shop" data-route="/shop" class="btn btn-primary btn-sm">Магазин проходок</a>
+                </div>
+              </div>
+
+              <div class="card">
+                <span class="eyebrow-tag">Безопасность</span>
+                <h3 style="margin:6px 0 12px">Активные устройства и сессии</h3>
+                <div id="my-sessions-box" class="muted small">Загрузка сессий…</div>
+              </div>
+
+              <div class="card">
+                <span class="eyebrow-tag">Быстрые ссылки игрока</span>
+                <div class="cta-group" style="margin-top:10px">
+                  <a href="/rules" data-route="/rules" class="btn btn-sm">Правила сервера</a>
+                  <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="btn btn-sm">Тикет в Discord</a>
+                  <a href="/launcher" data-route="/launcher" class="btn btn-ghost btn-sm">Лаунчер Мох</a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -641,48 +682,61 @@
       <section class="shell subpage legal-doc">
         <span class="eyebrow-tag">Документы</span>
         <h1>Политика конфиденциальности</h1>
-        <p class="muted">Действует для сайта <strong>mox.ndze.fun</strong>, личного кабинета игрока и заявок на приватный сервер.</p>
-        <h2>1. Какие данные хранятся</h2>
+        <p class="muted">Действует для сайта <strong>mox.ndze.fun</strong>, личного кабинета игрока, заявок на вайтлист и магазина проходок.</p>
+        <h2>1. Обрабатываемые данные</h2>
         <ul>
-          <li><strong>Аккаунт на сайте:</strong> почта, уникальный <code>username</code>, отображаемое имя, описание, любимое аниме и аватар. Пароли хранятся только в виде криптографического хеша <strong>Argon2id</strong>.</li>
-          <li><strong>Заявки и проходки:</strong> игровой ник Minecraft, тег Discord, возраст и текст анкеты для выдачи доступа в вайтлист.</li>
+          <li><strong>Аккаунт на сайте:</strong> электронная почта, <code>username</code>, отображаемое имя, аватар, игровой ник, стиль игры, соцсети и любимое аниме. Пароли хранятся только в виде хеша <strong>Argon2id</strong>.</li>
+          <li><strong>Заявки на сервер:</strong> ник Minecraft, тег Discord, возраст и текст анкеты для выдачи доступа в вайтлист.</li>
         </ul>
-        <h2>2. Приватность профиля</h2>
-        <p>По умолчанию профиль закрыт. При включении публичности страница <code>/u/username</code> показывает только имя, аватар, описание и любимое аниме. Почта и технические данные никогда не публикуются.</p>
-        <h2>3. Удаление данных</h2>
-        <p>Запросить удаление аккаунта или заявки можно в любой момент через наш <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord</a>.</p>
+        <h2>2. Приватность и удаление</h2>
+        <p>Профиль закрыт по умолчанию. При включении публичности страница <code>/u/username</code> показывает только разрешённые публичные поля (имя, аватар, скин, донат-роль, соцсети, описание и аниме). Почта и сессии никогда не публикуются. Удалить данные можно через тикет в <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord</a>.</p>
       </section>
     </main>
 
     <main id="page-terms" class="page-view hidden">
       <section class="shell subpage legal-doc">
         <span class="eyebrow-tag">Документы</span>
-        <h1>Политика проекта и правила сервера</h1>
-        <p class="muted">Правила приватного ванильного Minecraft-сервера Мох SMP.</p>
-        <h2>1. Независимый проект</h2>
-        <p>Проект не является официальным продуктом Minecraft и не связан с Mojang AB или Microsoft. Лаунчер Мох является отдельной сторонней разработкой и не обязателен для входа на сервер.</p>
-        <h2>2. Правила выживания</h2>
-        <ul>
-          <li><strong>Запрещён гриф и воровство:</strong> разрушение чужих построек, кража и PvP без взаимного согласия ведут к бану.</li>
-          <li><strong>Честная ваниль:</strong> запрещены читы, x-ray и дюпы. Моды оптимизации (Sodium, Lithium, Iris) разрешены.</li>
-          <li><strong>Уважение:</strong> запрещены оскорбления, спам и токсичность в игре и Discord.</li>
-        </ul>
+        <h1>Политика проекта и пользовательское соглашение</h1>
+        <p class="muted">Мох SMP — независимый фанатский проект Minecraft, не связанный с Mojang AB или Microsoft. Полные игровые правила находятся на странице <a href="/rules" data-route="/rules" class="text-btn">/rules</a>.</p>
+        <h2>1. Доступ к серверу</h2>
+        <p>Доступ предоставляется через одобрение бесплатной заявки (<a href="/apply" data-route="/apply" class="text-btn">/apply</a>) или оформление проходки в магазине (<a href="/shop" data-route="/shop" class="text-btn">/shop</a>). Администрация оставляет за собой право отказать в доступе или ограничить его при нарушении правил сервера.</p>
+        <h2>2. Отдельная разработка — лаунчер Мох</h2>
+        <p>Лаунчер Мох является независимым открытым проектом команды и не требуется для игры на сервере.</p>
       </section>
     </main>
 
     <main id="page-sales" class="page-view hidden">
       <section class="shell subpage legal-doc">
-        <span class="eyebrow-tag">Документы</span>
-        <h1>Политика продаж и возвратов (проходки)</h1>
-        <p class="muted">Условия приобретения проходок и поддержки приватного сервера.</p>
-        <h2>1. Цифровые услуги</h2>
-        <p>Проходки Tier 1–3 предоставляют доступ к вайтлисту приватного сервера и косметические префиксы на сезон. Ни один тариф не даёт игрового преимущества (no pay-to-win).</p>
-        <h2>2. Выдача и возврат</h2>
+        <span class="eyebrow-tag">Документы и реквизиты</span>
+        <h1>Политика продаж, возвратов и реквизиты</h1>
+        <p class="muted">Публичная оферта и условия приобретения проходок на приватный сервер Мох SMP.</p>
+
+        <h2>1. Предмет и отсутствие Pay-to-Win</h2>
+        <p>Проходки (Tier 1 — 149 ₽, Tier 2 — 299 ₽, Tier 3 — 599 ₽) являются цифровыми услугами доступа в вайтлист и косметическими ролями на текущий игровой сезон. Никаких игровых преимуществ или предметов за деньги не продаётся.</p>
+
+        <h2>2. Порядок выдачи и возврата</h2>
         <ul>
-          <li>Выдача доступа происходит в течение <strong>15 минут – 24 часов</strong> после подтверждения в тикете Discord.</li>
-          <li>До добавления ника в вайтлист возможен полный возврат средств. После активации доступа услуга считается оказанной.</li>
-          <li>При ошибочном платеже свяжитесь с администрацией в <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord</a>.</li>
+          <li>Доступ и роль выдаются в течение <strong>15 минут – 24 часов</strong> после подтверждения оплаты.</li>
+          <li><strong>До активации проходки</strong> (до добавления в вайтлист) возможен полный возврат средств по запросу в тикете <a href="https://discord.gg/v8NZfKvxNa" target="_blank" rel="noreferrer" class="text-btn">Discord</a>.</li>
+          <li><strong>После активации</strong> цифровая услуга считается оказанной; возврат не производится, в том числе при блокировке за нарушение <a href="/rules" data-route="/rules" class="text-btn">правил сервера</a>.</li>
         </ul>
+
+        <h2>3. Реквизиты получателя и банка</h2>
+        <div class="card" style="margin-top:14px">
+          <div class="req-grid">
+            <div><span class="muted small">Получатель</span><div><strong>ГОРДИЕНКО ЕГОР АЛЕКСАНДРОВИЧ</strong></div></div>
+            <div><span class="muted small">Статус ИП / Самозанятый и личный ИНН</span><div><em>Ожидает внесения личного ИНН / ОГРНИП владельца</em></div></div>
+            <div><span class="muted small">Валюта перевода</span><div>Российский рубль (RUB)</div></div>
+            <div><span class="muted small">Номер счёта</span><div class="mono">40817810769004185610</div></div>
+            <div><span class="muted small">Банк получателя</span><div>УЛЬЯНОВСКОЕ ОТДЕЛЕНИЕ N8588 ПАО СБЕРБАНК</div></div>
+            <div><span class="muted small">БИК / Корр. счёт</span><div class="mono">047308602 · 30101810000000000602</div></div>
+            <div><span class="muted small">ИНН / КПП банка</span><div class="mono">7707083893 · 732502002</div></div>
+            <div><span class="muted small">ОКПО / ОГРН банка</span><div class="mono">09790328 · 1027700132195</div></div>
+            <div><span class="muted small">SWIFT-код</span><div class="mono">SABRRUMMSE1</div></div>
+            <div><span class="muted small">Почтовый адрес банка</span><div>432700, УЛЬЯНОВСК, УЛ. ЭНГЕЛЬСА, 15</div></div>
+            <div><span class="muted small">Адрес доп. офиса</span><div>432007, Г. УЛЬЯНОВСК, УЛ. МЕТАЛЛИСТОВ, 17</div></div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -698,17 +752,18 @@
 
         <div class="footer-links">
           <a href="/" data-route="/">Сервер</a>
-          <a href="/passes" data-route="/passes">Проходки</a>
+          <a href="/apply" data-route="/apply">Бесплатные заявки</a>
+          <a href="/shop" data-route="/shop">Магазин</a>
+          <a href="/rules" data-route="/rules">Правила</a>
           <a href="/media" data-route="/media">Медиа</a>
           <a href="/launcher" data-route="/launcher">Лаунчер</a>
-          <a href="/account" data-route="/account">Кабинет</a>
           <a href="/privacy" data-route="/privacy">Конфиденциальность</a>
-          <a href="/terms" data-route="/terms">Правила</a>
-          <a href="/sales" data-route="/sales">Продажи</a>
+          <a href="/terms" data-route="/terms">Политика проекта</a>
+          <a href="/sales" data-route="/sales">Продажи и реквизиты</a>
         </div>
       </div>
     </footer>
 
-    <script type="module" src="/app.js?v=5"></script>
+    <script type="module" src="/app.js?v=6"></script>
   </body>
 </html>

@@ -45,8 +45,10 @@ async function apiFetch(path, options = {}) {
 // === Multi-page SPA Router ===
 const STATIC_PAGES = {
   '/': 'page-home',
-  '/passes': 'page-passes',
-  '/server': 'page-passes',
+  '/apply': 'page-apply',
+  '/shop': 'page-shop',
+  '/passes': 'page-shop',
+  '/rules': 'page-rules',
   '/media': 'page-media',
   '/launcher': 'page-launcher',
   '/account': 'page-account',
@@ -69,7 +71,7 @@ function renderRoute() {
   document.querySelectorAll('.page-view').forEach((el) => el.classList.add('hidden'));
   document.querySelectorAll('.nav-link').forEach((a) => {
     const r = a.getAttribute('data-route');
-    a.classList.toggle('active', r === path || (path === '/server' && r === '/passes'));
+    a.classList.toggle('active', r === path || (path === '/passes' && r === '/shop'));
   });
 
   const profileMatch = path.match(/^\/u\/([a-zA-Z0-9_]{3,24})$/);
@@ -84,6 +86,7 @@ function renderRoute() {
 
   if (targetId === 'page-account' && currentUser) {
     void loadMyPasses();
+    void loadMySessions();
   }
 }
 
@@ -96,21 +99,28 @@ document.addEventListener('click', (e) => {
 });
 
 window.addEventListener('popstate', renderRoute);
-
 document.getElementById('topbar-auth-btn')?.addEventListener('click', () => navigate('/account'));
-document.getElementById('home-open-account')?.addEventListener('click', () => navigate('/account'));
+
+function donateBadgeMeta(tier) {
+  switch (tier) {
+    case 'tier3': return { cls: 'px-patron', text: '✦ PATRON · TIER 3' };
+    case 'tier2': return { cls: 'px-resident', text: '⌂ RESIDENT · TIER 2' };
+    case 'tier1': return { cls: 'px-trusted', text: '🎟️ TIER 1' };
+    default: return { cls: 'px-player', text: '● PLAYER' };
+  }
+}
 
 function passTypeLabel(pt) {
   switch (pt) {
-    case 'tier1': return 'Проходка Tier 1';
-    case 'tier2': return 'Резидент Tier 2';
-    case 'tier3': return 'Патрон Tier 3';
+    case 'tier1': return 'Проходка Tier 1 (149 ₽)';
+    case 'tier2': return 'Резидент Tier 2 (299 ₽)';
+    case 'tier3': return 'Патрон Tier 3 (599 ₽)';
     default: return 'Бесплатная заявка';
   }
 }
 
 function statusLabel(st) {
-  if (st === 'approved') return 'Активна (в вайтлисте)';
+  if (st === 'approved') return 'Одобрена (в вайтлисте)';
   if (st === 'rejected') return 'Отклонена';
   return 'На рассмотрении';
 }
@@ -122,26 +132,62 @@ async function loadMyPasses() {
     const data = await apiFetch('/api/v1/applications/mine');
     const list = data.applications || [];
     if (list.length === 0) {
-      box.innerHTML =
-        '<p class="muted" style="margin:0">У тебя пока нет оформленной проходки или заявки на этот сезон.</p>';
+      box.innerHTML = '<p class="muted" style="margin:0">Заявок и проходок пока нет.</p>';
       return;
     }
     box.innerHTML = list
       .map(
         (a) => `
-      <div style="padding:12px 14px;border-radius:12px;background:#0C0E0D;border:1px solid var(--border-strong);margin-bottom:10px">
+      <div style="padding:11px 13px;border-radius:11px;background:#0C0E0D;border:1px solid var(--border-strong);margin-bottom:9px">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <strong>${escapeHtml(passTypeLabel(a.passType))}</strong>
           <span class="px-mini ${a.status === 'approved' ? 'px-resident' : 'px-player'}">${escapeHtml(statusLabel(a.status))}</span>
         </div>
-        <div class="small muted" style="margin-top:4px">
-          Ник: <code>${escapeHtml(a.minecraftUsername)}</code> · Discord: ${escapeHtml(a.discordTag)}
-        </div>
+        <div class="small muted" style="margin-top:4px">Ник: <code>${escapeHtml(a.minecraftUsername)}</code> · Discord: ${escapeHtml(a.discordTag)}</div>
       </div>`
       )
       .join('');
   } catch {
-    box.innerHTML = '<span class="muted">Не удалось загрузить статус проходки.</span>';
+    box.innerHTML = '<span class="muted">Не удалось загрузить заявки.</span>';
+  }
+}
+
+async function loadMySessions() {
+  const box = document.getElementById('my-sessions-box');
+  if (!box || !currentTokens?.accessToken) return;
+  try {
+    const data = await apiFetch('/api/v1/me/sessions');
+    const list = data.sessions || [];
+    if (list.length === 0) {
+      box.innerHTML = '<span class="muted">Нет активных сессий.</span>';
+      return;
+    }
+    box.innerHTML = list
+      .map(
+        (s) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;background:#0C0E0D;border:1px solid var(--border);margin-bottom:8px">
+        <div>
+          <strong style="font-size:13px">${escapeHtml(s.deviceName)}</strong>
+          <div class="small muted">${escapeHtml(s.platform)}${s.isCurrent ? ' · текущее' : ''}</div>
+        </div>
+        ${
+          s.isCurrent
+            ? '<span class="px-mini px-resident">АКТИВНА</span>'
+            : `<button type="button" class="btn btn-sm btn-danger" data-revoke-sid="${escapeHtml(s.id)}">Завершить</button>`
+        }
+      </div>`
+      )
+      .join('');
+
+    box.querySelectorAll('[data-revoke-sid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const sid = btn.getAttribute('data-revoke-sid');
+        await apiFetch(`/api/v1/me/sessions/${sid}`, { method: 'DELETE' });
+        void loadMySessions();
+      });
+    });
+  } catch {
+    box.innerHTML = '<span class="muted">Не удалось загрузить сессии.</span>';
   }
 }
 
@@ -170,12 +216,40 @@ function syncUserUi(user) {
       : `<span>${escapeHtml(initial)}</span>`;
   }
 
+  const headImg = document.getElementById('cab-mc-head');
+  if (headImg) {
+    if (user.minecraftNick) {
+      headImg.src = `https://mc-heads.net/avatar/${encodeURIComponent(user.minecraftNick)}/64`;
+      headImg.classList.remove('hidden');
+    } else {
+      headImg.classList.add('hidden');
+    }
+  }
+
+  const badge = donateBadgeMeta(user.donateTier);
+  const badgeEl = document.getElementById('cab-donate-badge');
+  if (badgeEl) {
+    badgeEl.className = `px-mini ${badge.cls}`;
+    badgeEl.textContent = badge.text;
+  }
+
   document.getElementById('cab-display-title').textContent = `${user.displayName} (@${user.username})`;
   document.getElementById('cab-email-sub').textContent = user.email;
+  document.getElementById('cab-mood-preview').textContent = user.statusMood
+    ? `«${user.statusMood}»${user.playStyle ? ` · ${user.playStyle}` : ''}`
+    : user.playStyle || '';
+
   document.getElementById('cab-display').value = user.displayName || '';
   document.getElementById('cab-username').value = user.username || '';
+  document.getElementById('cab-mc-nick').value = user.minecraftNick || '';
+  document.getElementById('cab-playstyle').value = user.playStyle || '';
+  document.getElementById('cab-mood').value = user.statusMood || '';
   document.getElementById('cab-anime').value = user.favoriteAnime || '';
   document.getElementById('cab-bio').value = user.bio || '';
+  document.getElementById('cab-soc-discord').value = user.socials?.discord || '';
+  document.getElementById('cab-soc-twitch').value = user.socials?.twitch || '';
+  document.getElementById('cab-soc-youtube').value = user.socials?.youtube || '';
+  document.getElementById('cab-soc-telegram').value = user.socials?.telegram || '';
   document.getElementById('cab-public').checked = Boolean(user.isPublic);
 
   const pubLink = document.getElementById('cab-public-link');
@@ -186,6 +260,7 @@ function syncUserUi(user) {
   }
 
   void loadMyPasses();
+  void loadMySessions();
 }
 
 async function restoreSession() {
@@ -202,7 +277,7 @@ async function restoreSession() {
   }
 }
 
-// Auth tabs & forms
+// Auth tabs
 const tabReg = document.getElementById('tab-register');
 const tabLog = document.getElementById('tab-login');
 const regForm = document.getElementById('register-form');
@@ -235,10 +310,7 @@ regForm?.addEventListener('submit', async (e) => {
 
     const res = await apiFetch('/api/v1/auth/register', {
       method: 'POST',
-      body: JSON.stringify({
-        email, password, username, displayName,
-        deviceName: 'Сайт Мох SMP', platform: 'web',
-      }),
+      body: JSON.stringify({ email, password, username, displayName, deviceName: 'Сайт Мох SMP', platform: 'web' }),
     });
     saveTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken, sessionId: res.sessionId });
     if (favoriteAnime) {
@@ -262,7 +334,8 @@ logForm?.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         email: document.getElementById('login-email').value.trim(),
         password: document.getElementById('login-password').value,
-        deviceName: 'Сайт Мох SMP', platform: 'web',
+        deviceName: 'Сайт Мох SMP',
+        platform: 'web',
       }),
     });
     saveTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken, sessionId: res.sessionId });
@@ -290,14 +363,21 @@ document.getElementById('cab-profile-form')?.addEventListener('submit', async (e
       body: JSON.stringify({
         displayName: document.getElementById('cab-display').value.trim(),
         username: document.getElementById('cab-username').value.trim(),
+        minecraftNick: document.getElementById('cab-mc-nick').value.trim(),
+        playStyle: document.getElementById('cab-playstyle').value,
+        statusMood: document.getElementById('cab-mood').value.trim(),
         favoriteAnime: document.getElementById('cab-anime').value.trim(),
         bio: document.getElementById('cab-bio').value.trim(),
+        socialDiscord: document.getElementById('cab-soc-discord').value.trim(),
+        socialTwitch: document.getElementById('cab-soc-twitch').value.trim(),
+        socialYoutube: document.getElementById('cab-soc-youtube').value.trim(),
+        socialTelegram: document.getElementById('cab-soc-telegram').value.trim(),
         isPublic: document.getElementById('cab-public').checked,
       }),
     });
     syncUserUi(updated);
     statusEl.style.color = 'var(--accent)';
-    statusEl.textContent = 'Настройки профиля сохранены!';
+    statusEl.textContent = 'Профиль, скин и соцсети сохранены!';
     statusEl.classList.remove('hidden');
   } catch (err) {
     statusEl.style.color = 'var(--danger)';
@@ -312,32 +392,35 @@ document.getElementById('cab-logout-btn')?.addEventListener('click', async () =>
   syncUserUi(null);
 });
 
-// === Pass Selection & Application Form ===
-document.querySelectorAll('[data-select-pass]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const passVal = btn.getAttribute('data-select-pass');
-    const sel = document.getElementById('app-pass');
-    if (sel && passVal) sel.value = passVal;
-    document.getElementById('apply-form-block')?.scrollIntoView({ behavior: 'smooth' });
-    document.getElementById('app-nick')?.focus();
-  });
+document.getElementById('cab-copy-profile-btn')?.addEventListener('click', async () => {
+  if (!currentUser) return;
+  await navigator.clipboard.writeText(`${window.location.origin}/u/${currentUser.username}`);
+  const b = document.getElementById('cab-copy-profile-btn');
+  if (b) { b.textContent = 'Ссылка скопирована!'; setTimeout(() => (b.textContent = 'Скопировать /u/'), 1800); }
 });
 
-document.getElementById('server-apply-form')?.addEventListener('submit', async (e) => {
+document.getElementById('cab-copy-ip-btn')?.addEventListener('click', async () => {
+  await navigator.clipboard.writeText('mox.ndze.fun');
+  const b = document.getElementById('cab-copy-ip-btn');
+  if (b) { b.textContent = 'Скопировано!'; setTimeout(() => (b.textContent = 'Скопировать адрес сервера'), 1800); }
+});
+
+// === Free Application Form (/apply) ===
+document.getElementById('free-apply-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const statusEl = document.getElementById('app-status');
+  const statusEl = document.getElementById('free-app-status');
   statusEl.classList.add('hidden');
   try {
-    const ageRaw = document.getElementById('app-age').value;
+    const ageRaw = document.getElementById('free-age').value;
     const res = await apiFetch('/api/v1/applications', {
       method: 'POST',
       body: JSON.stringify({
-        minecraftUsername: document.getElementById('app-nick').value.trim(),
-        discordTag: document.getElementById('app-discord').value.trim(),
+        minecraftUsername: document.getElementById('free-nick').value.trim(),
+        discordTag: document.getElementById('free-discord').value.trim(),
         age: ageRaw ? Number(ageRaw) : undefined,
-        passType: document.getElementById('app-pass').value,
-        aboutText: document.getElementById('app-about').value.trim(),
-        plansText: document.getElementById('app-plans').value.trim(),
+        passType: 'free_application',
+        aboutText: document.getElementById('free-about').value.trim(),
+        plansText: document.getElementById('free-plans').value.trim(),
       }),
     });
     statusEl.style.color = 'var(--accent)';
@@ -352,41 +435,91 @@ document.getElementById('server-apply-form')?.addEventListener('submit', async (
   }
 });
 
-// === Public Profile ===
+// === Paid Shop Order Form (/shop) ===
+document.querySelectorAll('[data-select-shop]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const val = btn.getAttribute('data-select-shop');
+    const sel = document.getElementById('shop-tier');
+    if (sel && val) sel.value = val;
+    document.getElementById('shop-order-block')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('shop-nick')?.focus();
+  });
+});
+
+document.getElementById('shop-order-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById('shop-order-status');
+  statusEl.classList.add('hidden');
+  try {
+    const tier = document.getElementById('shop-tier').value;
+    const comment = document.getElementById('shop-comment').value.trim();
+    const res = await apiFetch('/api/v1/applications', {
+      method: 'POST',
+      body: JSON.stringify({
+        minecraftUsername: document.getElementById('shop-nick').value.trim(),
+        discordTag: document.getElementById('shop-discord').value.trim(),
+        passType: tier,
+        aboutText: `Заказ платной проходки (${passTypeLabel(tier)})`,
+        plansText: comment,
+      }),
+    });
+    statusEl.style.color = 'var(--accent)';
+    statusEl.textContent = `Заказ № ${res.id.slice(0, 8)} отправлен администратору в Discord!`;
+    statusEl.classList.remove('hidden');
+    e.target.reset();
+    if (currentUser) void loadMyPasses();
+  } catch (err) {
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = err.message;
+    statusEl.classList.remove('hidden');
+  }
+});
+
+// === Public Profile (/u/:username) ===
 async function renderPublicProfile(username) {
   const card = document.getElementById('profile-card');
   card.innerHTML = '<div class="muted">Загрузка профиля…</div>';
   try {
     const res = await fetch(`/api/v1/public/u/${encodeURIComponent(username)}`);
     if (!res.ok) {
-      card.innerHTML = `
-        <h2 style="margin-top:0">Профиль @${escapeHtml(username)} скрыт или не найден</h2>
-        <p class="muted">По умолчанию профили закрыты. Владелец может открыть страницу в личном кабинете.</p>
-      `;
+      card.innerHTML = `<h2 style="margin-top:0">Профиль @${escapeHtml(username)} скрыт или не найден</h2><p class="muted">По умолчанию профили закрыты. Владелец может открыть страницу в кабинете.</p>`;
       return;
     }
     const p = await res.json();
     const initial = (p.displayName || p.username || 'N').slice(0, 1).toUpperCase();
+    const badge = donateBadgeMeta(p.donateTier);
     const joined = p.createdAt
       ? new Date(p.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' })
       : '';
+
+    const socialBadges = [];
+    if (p.socials?.discord) socialBadges.push(`<span class="px-mini px-dev">Discord: ${escapeHtml(p.socials.discord)}</span>`);
+    if (p.socials?.twitch) socialBadges.push(`<a href="${escapeHtml(p.socials.twitch)}" target="_blank" rel="noreferrer" class="px-mini px-patron">Twitch</a>`);
+    if (p.socials?.youtube) socialBadges.push(`<a href="${escapeHtml(p.socials.youtube)}" target="_blank" rel="noreferrer" class="px-mini px-owner">YouTube</a>`);
+    if (p.socials?.telegram) socialBadges.push(`<span class="px-mini px-trusted">TG: ${escapeHtml(p.socials.telegram)}</span>`);
 
     card.innerHTML = `
       <div class="profile-header">
         <div class="profile-avatar">
           ${p.avatarUrl ? `<img src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.displayName)}" />` : `<span>${escapeHtml(initial)}</span>`}
         </div>
+        ${p.minecraftNick ? `<img src="https://mc-heads.net/avatar/${encodeURIComponent(p.minecraftNick)}/64" class="mc-head-badge" alt="${escapeHtml(p.minecraftNick)}" />` : ''}
         <div>
           <h1 style="margin:0;font-size:26px">${escapeHtml(p.displayName)}</h1>
-          <div class="muted">@${escapeHtml(p.username)}</div>
+          <div class="muted">@${escapeHtml(p.username)}${p.minecraftNick ? ` · MC: ${escapeHtml(p.minecraftNick)}` : ''}</div>
           ${joined ? `<div class="small muted" style="margin-top:4px">На проекте с ${escapeHtml(joined)}</div>` : ''}
         </div>
       </div>
+
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-        <span class="px-mini px-player">● PLAYER</span>
-        ${p.favoriteAnime ? `<span class="px-mini px-patron">★ ${escapeHtml(p.favoriteAnime)}</span>` : ''}
+        <span class="px-mini ${badge.cls}">${badge.text}</span>
+        ${p.playStyle ? `<span class="px-mini px-admin">${escapeHtml(p.playStyle)}</span>` : ''}
+        ${p.favoriteAnime ? `<span class="px-mini px-booster">★ ${escapeHtml(p.favoriteAnime)}</span>` : ''}
       </div>
-      <p style="margin:0">${p.bio ? escapeHtml(p.bio) : '<span class="muted">Описание пока не добавлено.</span>'}</p>
+
+      ${p.statusMood ? `<p style="color:var(--accent);margin:0 0 10px">«${escapeHtml(p.statusMood)}»</p>` : ''}
+      <p style="margin:0 0 16px">${p.bio ? escapeHtml(p.bio) : '<span class="muted">Описание пока не добавлено.</span>'}</p>
+      ${socialBadges.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${socialBadges.join('')}</div>` : ''}
     `;
   } catch {
     card.innerHTML = '<h2 style="margin-top:0">Не удалось загрузить профиль</h2>';
@@ -399,13 +532,11 @@ document.getElementById('profile-search-form')?.addEventListener('submit', (e) =
   if (val) navigate(`/u/${encodeURIComponent(val)}`);
 });
 
-// === Standalone Launcher Releases & API Health ===
 async function hydrateReleaseLinks() {
   const status = document.getElementById('release-status');
   const winBtn = document.getElementById('btn-win-exe');
   const appImgBtn = document.getElementById('btn-linux-appimage');
   const debBtn = document.getElementById('btn-linux-deb');
-
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
     if (!res.ok) throw new Error();
@@ -417,10 +548,7 @@ async function hydrateReleaseLinks() {
     const deb = assets.find((a) => a.name.endsWith('.deb'));
     if (winBtn && (exe || msi)) winBtn.href = (exe || msi).browser_download_url;
     if (appImgBtn && appImage) appImgBtn.href = appImage.browser_download_url;
-    if (debBtn && deb) {
-      debBtn.href = deb.browser_download_url;
-      debBtn.textContent = 'Linux (.deb)';
-    }
+    if (debBtn && deb) { debBtn.href = deb.browser_download_url; debBtn.textContent = 'Linux (.deb)'; }
     if (status && assets.length) status.textContent = `Последний релиз ${rel.tag_name} · файлов: ${assets.length}`;
   } catch {
     if (winBtn) winBtn.href = RELEASES_URL;

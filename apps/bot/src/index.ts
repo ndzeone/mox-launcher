@@ -23,6 +23,7 @@ const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const APPLY_CHANNEL_ID = process.env.DISCORD_APPLY_CHANNEL_ID ?? '';
 const REVIEW_CHANNEL_ID = process.env.DISCORD_REVIEW_CHANNEL_ID ?? '';
 const APPROVED_ROLE_ID = process.env.DISCORD_APPROVED_ROLE_ID ?? '';
+const RULES_CHANNEL_ID = process.env.DISCORD_RULES_CHANNEL_ID ?? '';
 const DATABASE_URL =
   process.env.DATABASE_URL ??
   'postgres://mokh:mokh_dev_password@postgres:5432/mokh';
@@ -65,6 +66,10 @@ const commands = [
   new SlashCommandBuilder()
     .setName('setup-panel')
     .setDescription('Отправить красивую плашку подачи заявок в текущий или настроенный канал')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder()
+    .setName('setup-rules')
+    .setDescription('Отправить полные правила сервера и бесплатных проходок в канал правил')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 ].map((c) => c.toJSON());
 
@@ -112,13 +117,96 @@ function buildApplyPanelPayload() {
       .setEmoji('📝')
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
-      .setLabel('Сайт и проходки')
+      .setLabel('Бесплатные заявки на сайте')
       .setEmoji('🌐')
       .setStyle(ButtonStyle.Link)
-      .setURL(`${SITE_URL}/passes`)
+      .setURL(`${SITE_URL}/apply`),
+    new ButtonBuilder()
+      .setLabel('Магазин проходок')
+      .setEmoji('🎟️')
+      .setStyle(ButtonStyle.Link)
+      .setURL(`${SITE_URL}/shop`)
   );
 
   return { embeds: [embed], components: [row] };
+}
+
+function buildRulesPayload() {
+  const mainRules = new EmbedBuilder()
+    .setColor(MOSS_COLOR)
+    .setAuthor({ name: 'Мох SMP · Официальный свод правил', url: `${SITE_URL}/rules` })
+    .setTitle('📜 Правила приватного ванильного сервера Мох SMP')
+    .setDescription(
+      'Наш сервер создан для спокойного, честного и дружелюбного выживания. Заходя на сервер или подавая заявку, ты автоматически соглашаешься соблюдать все пункты ниже.'
+    )
+    .addFields(
+      {
+        name: '1. Уважение и общение',
+        value:
+          '• Запрещены оскорбления, травля, дискриминация, провокации и токсичность в чате, войсе и Discord.\n' +
+          '• Запрещён спам, флуд, реклама сторонних проектов и NSFW-контент.\n' +
+          '• Уважай решения администрации — спорные ситуации решаются спокойно в тикете.',
+      },
+      {
+        name: '2. Запрет грифа и воровства',
+        value:
+          '• **Строго запрещены** разрушение чужих построек, кража из сундуков, ловушки и убийство игроков без взаимного согласия.\n' +
+          '• Убийство домашних животных/мобов других игроков приравнивается к грифу.\n' +
+          '• Случайно сломал чужой блок — восстанови или напиши владельцу.',
+      },
+      {
+        name: '3. Честная ваниль (читы и моды)',
+        value:
+          '• **Запрещены:** читы, x-ray, авто-кликеры с преимуществом, багоюз, дюпы, фрикамеры для поиска баз и лаг-машины.\n' +
+          '• **Разрешены:** моды оптимизации (Sodium, Lithium, Iris, FerriteCore), шейдеры, ресурспаки, ReplayMod и косметика.',
+      },
+      {
+        name: '4. Территории и постройки',
+        value:
+          '• Не стройся вплотную к чужой базе без согласия соседа (держи дистанцию минимум 150–200 блоков).\n' +
+          '• Убирай за собой столбы, коробки из земли и временные фермы.',
+      }
+    );
+
+  const freePassRules = new EmbedBuilder()
+    .setColor(0x52b788)
+    .setTitle('🌿 Отдельные правила для бесплатных проходок')
+    .setDescription(
+      'Бесплатная проходка выдаётся по анкете для активных и адекватных игроков, которым действительно интересен ванильный SMP.'
+    )
+    .addFields(
+      {
+        name: '📌 Условия получения и сохранения бесплатной проходки',
+        value:
+          '• **Честная анкета:** указывай реальный ник Minecraft и свой основной Discord. Заявки в 2–3 слова («просто поиграть») отклоняются.\n' +
+          '• **Один человек — один аккаунт:** передача бесплатной проходки другому человеку или твинки запрещены.\n' +
+          '• **Испытательный срок 7 дней:** при нарушении правил в первую неделю проходка отзывается без права повторной бесплатной подачи в этом сезоне.\n' +
+          '• **Активность:** если игрок не заходил на сервер более 21 дня без предупреждения в Discord, слот может быть освобождён для новых заявок.',
+      },
+      {
+        name: '⚖️ Наказания и апелляции',
+        value:
+          `• Лёгкие нарушения — предупреждение / откат.\n• Гриф, читы, воровство — перманентный бан без возврата проходки.\n• Полная версия правил и политики: ${SITE_URL}/rules · ${SITE_URL}/sales`,
+      }
+    )
+    .setFooter({ text: 'Мох SMP · Приятной и честной игры!' });
+
+  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setLabel('Все правила на сайте')
+      .setStyle(ButtonStyle.Link)
+      .setURL(`${SITE_URL}/rules`),
+    new ButtonBuilder()
+      .setLabel('Подать бесплатную заявку')
+      .setStyle(ButtonStyle.Link)
+      .setURL(`${SITE_URL}/apply`),
+    new ButtonBuilder()
+      .setLabel('Магазин проходок')
+      .setStyle(ButtonStyle.Link)
+      .setURL(`${SITE_URL}/shop`)
+  );
+
+  return { embeds: [mainRules, freePassRules], components: [row] };
 }
 
 interface AppRow {
@@ -246,11 +334,34 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds],
 });
 
+async function ensureRulesPosted(c: Client<true>) {
+  if (!RULES_CHANNEL_ID) return;
+  try {
+    const ch = await c.channels.fetch(RULES_CHANNEL_ID);
+    if (!ch || !ch.isTextBased() || !('send' in ch)) return;
+    const recent = await ch.messages.fetch({ limit: 15 }).catch(() => null);
+    const alreadyPosted = recent?.some(
+      (m) =>
+        m.author.id === c.user.id &&
+        m.embeds.some((e) => e.title?.includes('Правила приватного ванильного сервера'))
+    );
+    if (alreadyPosted) {
+      console.log('Rules already present in channel', RULES_CHANNEL_ID);
+      return;
+    }
+    await ch.send(buildRulesPayload());
+    console.log('Posted full rules in channel', RULES_CHANNEL_ID);
+  } catch (err) {
+    console.error('Could not post rules in channel:', err);
+  }
+}
+
 client.once('ready', async (c) => {
   console.log(`Mox bot logged in as ${c.user.tag}`);
   c.user.setActivity('mox.ndze.fun · Мох SMP', { type: ActivityType.Playing });
 
   await ensureApplyPanelPosted(c);
+  await ensureRulesPosted(c);
   await pollNewApplications(c);
   setInterval(() => void pollNewApplications(c), 5000);
 });
@@ -443,22 +554,71 @@ client.on('interactionCreate', async (interaction) => {
 
       await interaction.update({ embeds: [decidedEmbed], components: [] });
 
-      // Notify player in DM if submitted from Discord
+      // Sync donate_tier to user profile if a paid pass was approved
+      if (approved && app.pass_type !== 'free_application') {
+        await pool
+          .query(
+            `UPDATE users
+             SET donate_tier = $1
+             WHERE id = (SELECT user_id FROM server_applications WHERE id = $2)`,
+            [app.pass_type, app.id]
+          )
+          .catch(() => {});
+      }
+
+      // Notify player in DM with a rich, detailed welcome / decision message
       if (app.discord_user_id) {
         try {
           const targetUser = await client.users.fetch(app.discord_user_id);
-          const dmEmbed = new EmbedBuilder()
-            .setColor(approved ? MOSS_COLOR : DANGER_COLOR)
-            .setTitle(
-              approved
-                ? '🌿 Твоя заявка на Мох SMP одобрена!'
-                : '❌ Заявка на Мох SMP отклонена'
-            )
-            .setDescription(
-              approved
-                ? `Ник **\`${app.minecraft_username}\`** принят на приватный сервер! Подробности и новости — на ${SITE_URL} и в нашем Discord.`
-                : `К сожалению, заявка для ника **\`${app.minecraft_username}\`** не была одобрена. Если есть вопросы — напиши администрации в Discord.`
-            );
+          const dmEmbed = approved
+            ? new EmbedBuilder()
+                .setColor(MOSS_COLOR)
+                .setAuthor({ name: 'Мох SMP · Приватный ванильный сервер', url: SITE_URL })
+                .setTitle('🌿 Добро пожаловать на Мох SMP! Твоя заявка одобрена')
+                .setThumbnail(
+                  `https://mc-heads.net/avatar/${encodeURIComponent(app.minecraft_username)}/128`
+                )
+                .setDescription(
+                  [
+                    `Привет! Администрация одобрила твою заявку на сезон для ника **\`${app.minecraft_username}\`**.`,
+                    '',
+                    'Тебе открыты каналы участников на сервере Discord, а статус проходки обновлён в личном кабинете на сайте.',
+                  ].join('\n')
+                )
+                .addFields(
+                  { name: '🎮 Твой ник в вайтлисте', value: `\`${app.minecraft_username}\``, inline: true },
+                  { name: '🎟️ Формат доступа', value: passLabel(app.pass_type), inline: true },
+                  { name: '🎭 Роль в Discord', value: roleStatusText, inline: false },
+                  {
+                    name: '🧭 Что сделать дальше',
+                    value:
+                      `1. Загляни в канал правил и убедись, что помнишь основные пункты: ${SITE_URL}/rules\n` +
+                      `2. Настрой свой профиль игрока (скин, соцсети, любимое аниме) в личном кабинете: ${SITE_URL}/account\n` +
+                      `3. По желанию можешь попробовать наш отдельный лаунчер Мох: ${SITE_URL}/launcher`,
+                  }
+                )
+                .setFooter({ text: 'Мох SMP · Уютной и честной игры!' })
+                .setTimestamp()
+            : new EmbedBuilder()
+                .setColor(DANGER_COLOR)
+                .setAuthor({ name: 'Мох SMP · Статус заявки', url: SITE_URL })
+                .setTitle('❌ Заявка на Мох SMP не одобрена')
+                .setDescription(
+                  [
+                    `К сожалению, заявка для ника **\`${app.minecraft_username}\`** на этот раз была отклонена.`,
+                    '',
+                    'Обычно это связано с тем, что анкета заполнена слишком кратко или не соответствует правилам бесплатных проходок.',
+                  ].join('\n')
+                )
+                .addFields({
+                  name: '📌 Что можно сделать',
+                  value:
+                    `• Ознакомься с правилами бесплатных проходок: ${SITE_URL}/apply\n` +
+                    `• При желании подай более подробную заявку или поддержи проект в магазине проходок: ${SITE_URL}/shop`,
+                })
+                .setFooter({ text: 'Мох SMP · Если есть вопросы — напиши в Discord' })
+                .setTimestamp();
+
           await targetUser.send({ embeds: [dmEmbed] });
         } catch {
           // User may have DMs closed
@@ -483,6 +643,25 @@ client.on('interactionCreate', async (interaction) => {
       await targetChannel.send(buildApplyPanelPayload());
       await interaction.reply({
         content: `Плашка подачи заявок отправлена в <#${targetChannel.id}>!`,
+        ephemeral: true,
+      });
+      return;
+    }
+
+    if (interaction.commandName === 'setup-rules') {
+      const targetChannel: TextBasedChannel | null =
+        RULES_CHANNEL_ID
+          ? ((await client.channels.fetch(RULES_CHANNEL_ID).catch(() => null)) as TextBasedChannel | null)
+          : interaction.channel;
+
+      if (!targetChannel || !('send' in targetChannel)) {
+        await interaction.reply({ content: 'Не удалось найти канал для правил.', ephemeral: true });
+        return;
+      }
+
+      await targetChannel.send(buildRulesPayload());
+      await interaction.reply({
+        content: `Полные правила сервера и бесплатных проходок отправлены в <#${targetChannel.id}>!`,
         ephemeral: true,
       });
       return;

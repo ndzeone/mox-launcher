@@ -51,6 +51,8 @@ services:
     volumes:
       - ./apps/web:/usr/share/nginx/html:ro
       - ./apps/web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/web/auth.inc:/etc/nginx/conf.d/auth.inc:ro
+      - /opt/mokh/.htpasswd:/etc/nginx/.htpasswd:ro
 
   bot:
     build:
@@ -69,6 +71,7 @@ services:
       DISCORD_APPLY_CHANNEL_ID: ${DISCORD_APPLY_CHANNEL_ID:-}
       DISCORD_REVIEW_CHANNEL_ID: ${DISCORD_REVIEW_CHANNEL_ID:-}
       DISCORD_APPROVED_ROLE_ID: ${DISCORD_APPROVED_ROLE_ID:-}
+      DISCORD_RULES_CHANNEL_ID: ${DISCORD_RULES_CHANNEL_ID:-}
 
 volumes:
   mokh_pgdata:

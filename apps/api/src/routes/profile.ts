@@ -20,8 +20,65 @@ const updateProfileSchema = z.object({
   displayName: z.string().trim().min(1).max(40).optional(),
   bio: z.string().trim().max(240).optional(),
   favoriteAnime: z.string().trim().max(120).optional(),
+  minecraftNick: z
+    .string()
+    .trim()
+    .regex(/^$|^[a-zA-Z0-9_]{3,16}$/, 'Игровой ник: 3–16 символов (латиница, цифры, _).')
+    .optional(),
+  playStyle: z.string().trim().max(48).optional(),
+  statusMood: z.string().trim().max(80).optional(),
+  socialDiscord: z.string().trim().max(64).optional(),
+  socialTwitch: z.string().trim().max(120).optional(),
+  socialYoutube: z.string().trim().max(120).optional(),
+  socialTelegram: z.string().trim().max(120).optional(),
   isPublic: z.boolean().optional(),
 });
+
+interface FullUserRow {
+  id: string;
+  email: string;
+  username: string;
+  display_name: string;
+  bio: string;
+  favorite_anime: string;
+  donate_tier: string;
+  minecraft_nick: string;
+  play_style: string;
+  status_mood: string;
+  social_discord: string;
+  social_twitch: string;
+  social_youtube: string;
+  social_telegram: string;
+  avatar_filename: string | null;
+  is_public: boolean;
+  created_at: Date;
+}
+
+function serializeMe(user: FullUserRow, config: AppConfig) {
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    displayName: user.display_name,
+    bio: user.bio,
+    favoriteAnime: user.favorite_anime,
+    donateTier: user.donate_tier,
+    minecraftNick: user.minecraft_nick,
+    playStyle: user.play_style,
+    statusMood: user.status_mood,
+    socials: {
+      discord: user.social_discord,
+      twitch: user.social_twitch,
+      youtube: user.social_youtube,
+      telegram: user.social_telegram,
+    },
+    avatarUrl: user.avatar_filename
+      ? `${config.publicApiBaseUrl}/avatars/${user.avatar_filename}`
+      : null,
+    isPublic: user.is_public,
+    createdAt: user.created_at,
+  };
+}
 
 export function registerProfileRoutes(
   app: FastifyInstance,
@@ -34,18 +91,11 @@ export function registerProfileRoutes(
     '/api/v1/me',
     { preHandler: requireAuth },
     async (request, reply) => {
-      const res = await db.query<{
-        id: string;
-        email: string;
-        username: string;
-        display_name: string;
-        bio: string;
-        favorite_anime: string;
-        avatar_filename: string | null;
-        is_public: boolean;
-        created_at: Date;
-      }>(
-        `SELECT id, email, username, display_name, bio, favorite_anime, avatar_filename, is_public, created_at
+      const res = await db.query<FullUserRow>(
+        `SELECT id, email, username, display_name, bio, favorite_anime, donate_tier,
+                minecraft_nick, play_style, status_mood,
+                social_discord, social_twitch, social_youtube, social_telegram,
+                avatar_filename, is_public, created_at
          FROM users WHERE id = $1`,
         [request.auth!.userId]
       );
@@ -55,19 +105,7 @@ export function registerProfileRoutes(
         return reply.code(404).send({ error: 'Пользователь не найден.' });
       }
 
-      return reply.send({
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        displayName: user.display_name,
-        bio: user.bio,
-        favoriteAnime: user.favorite_anime,
-        avatarUrl: user.avatar_filename
-          ? `${config.publicApiBaseUrl}/avatars/${user.avatar_filename}`
-          : null,
-        isPublic: user.is_public,
-        createdAt: user.created_at,
-      });
+      return reply.send(serializeMe(user, config));
     }
   );
 
@@ -82,61 +120,55 @@ export function registerProfileRoutes(
           .send({ error: parsed.error.issues[0]?.message ?? 'Некорректные данные.' });
       }
 
-      const { username, displayName, bio, favoriteAnime, isPublic } = parsed.data;
-      if (username) {
+      const d = parsed.data;
+      if (d.username) {
         const dup = await db.query<{ id: string }>(
           'SELECT id FROM users WHERE LOWER(username) = $1 AND id <> $2 LIMIT 1',
-          [username.toLowerCase(), request.auth!.userId]
+          [d.username.toLowerCase(), request.auth!.userId]
         );
         if (dup.rows.length > 0) {
           return reply.code(409).send({ error: 'Этот username уже занят.' });
         }
       }
 
-      const res = await db.query<{
-        id: string;
-        email: string;
-        username: string;
-        display_name: string;
-        bio: string;
-        favorite_anime: string;
-        avatar_filename: string | null;
-        is_public: boolean;
-        created_at: Date;
-      }>(
+      const res = await db.query<FullUserRow>(
         `UPDATE users
          SET username = COALESCE($1, username),
              display_name = COALESCE($2, display_name),
              bio = COALESCE($3, bio),
              favorite_anime = COALESCE($4, favorite_anime),
-             is_public = COALESCE($5, is_public),
+             minecraft_nick = COALESCE($5, minecraft_nick),
+             play_style = COALESCE($6, play_style),
+             status_mood = COALESCE($7, status_mood),
+             social_discord = COALESCE($8, social_discord),
+             social_twitch = COALESCE($9, social_twitch),
+             social_youtube = COALESCE($10, social_youtube),
+             social_telegram = COALESCE($11, social_telegram),
+             is_public = COALESCE($12, is_public),
              updated_at = NOW()
-         WHERE id = $6
-         RETURNING id, email, username, display_name, bio, favorite_anime, avatar_filename, is_public, created_at`,
+         WHERE id = $13
+         RETURNING id, email, username, display_name, bio, favorite_anime, donate_tier,
+                   minecraft_nick, play_style, status_mood,
+                   social_discord, social_twitch, social_youtube, social_telegram,
+                   avatar_filename, is_public, created_at`,
         [
-          username ? username.toLowerCase() : null,
-          displayName ?? null,
-          bio ?? null,
-          favoriteAnime ?? null,
-          typeof isPublic === 'boolean' ? isPublic : null,
+          d.username ? d.username.toLowerCase() : null,
+          d.displayName ?? null,
+          d.bio ?? null,
+          d.favoriteAnime ?? null,
+          d.minecraftNick ?? null,
+          d.playStyle ?? null,
+          d.statusMood ?? null,
+          d.socialDiscord ?? null,
+          d.socialTwitch ?? null,
+          d.socialYoutube ?? null,
+          d.socialTelegram ?? null,
+          typeof d.isPublic === 'boolean' ? d.isPublic : null,
           request.auth!.userId,
         ]
       );
 
-      const user = res.rows[0];
-      return reply.send({
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        displayName: user.display_name,
-        bio: user.bio,
-        favoriteAnime: user.favorite_anime,
-        avatarUrl: user.avatar_filename
-          ? `${config.publicApiBaseUrl}/avatars/${user.avatar_filename}`
-          : null,
-        isPublic: user.is_public,
-        createdAt: user.created_at,
-      });
+      return reply.send(serializeMe(res.rows[0], config));
     }
   );
 
