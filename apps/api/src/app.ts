@@ -47,7 +47,7 @@ export async function buildApp(db: DbClient, config: AppConfig) {
   registerAccountRoutes(app, db, config);
   registerSyncRoutes(app, db, config);
   registerPublicRoutes(app, db, config);
-  registerApplicationRoutes(app, db);
+  registerApplicationRoutes(app, db, config);
 
   return app;
 }

@@ -45,9 +45,11 @@ async function apiFetch(path, options = {}) {
 // === Multi-page SPA Router ===
 const STATIC_PAGES = {
   '/': 'page-home',
-  '/launcher': 'page-launcher',
-  '/server': 'page-server',
+  '/passes': 'page-passes',
+  '/server': 'page-passes',
   '/media': 'page-media',
+  '/launcher': 'page-launcher',
+  '/account': 'page-account',
   '/privacy': 'page-privacy',
   '/terms': 'page-terms',
   '/sales': 'page-sales',
@@ -66,7 +68,8 @@ function renderRoute() {
 
   document.querySelectorAll('.page-view').forEach((el) => el.classList.add('hidden'));
   document.querySelectorAll('.nav-link').forEach((a) => {
-    a.classList.toggle('active', a.getAttribute('data-route') === path);
+    const r = a.getAttribute('data-route');
+    a.classList.toggle('active', r === path || (path === '/server' && r === '/passes'));
   });
 
   const profileMatch = path.match(/^\/u\/([a-zA-Z0-9_]{3,24})$/);
@@ -78,6 +81,10 @@ function renderRoute() {
 
   const targetId = STATIC_PAGES[path] || 'page-home';
   document.getElementById(targetId)?.classList.remove('hidden');
+
+  if (targetId === 'page-account' && currentUser) {
+    void loadMyPasses();
+  }
 }
 
 document.addEventListener('click', (e) => {
@@ -90,32 +97,69 @@ document.addEventListener('click', (e) => {
 
 window.addEventListener('popstate', renderRoute);
 
-// === Modal ===
-const modal = document.getElementById('auth-modal');
-function openAuthModal() { modal?.classList.remove('hidden'); }
-function closeAuthModal() { modal?.classList.add('hidden'); }
+document.getElementById('topbar-auth-btn')?.addEventListener('click', () => navigate('/account'));
+document.getElementById('home-open-account')?.addEventListener('click', () => navigate('/account'));
 
-document.getElementById('topbar-auth-btn')?.addEventListener('click', openAuthModal);
-document.getElementById('home-open-auth')?.addEventListener('click', openAuthModal);
-document.getElementById('close-auth-modal')?.addEventListener('click', closeAuthModal);
-modal?.addEventListener('click', (e) => { if (e.target === modal) closeAuthModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAuthModal(); });
+function passTypeLabel(pt) {
+  switch (pt) {
+    case 'tier1': return 'Проходка Tier 1';
+    case 'tier2': return 'Резидент Tier 2';
+    case 'tier3': return 'Патрон Tier 3';
+    default: return 'Бесплатная заявка';
+  }
+}
+
+function statusLabel(st) {
+  if (st === 'approved') return 'Активна (в вайтлисте)';
+  if (st === 'rejected') return 'Отклонена';
+  return 'На рассмотрении';
+}
+
+async function loadMyPasses() {
+  const box = document.getElementById('my-passes-box');
+  if (!box || !currentTokens?.accessToken) return;
+  try {
+    const data = await apiFetch('/api/v1/applications/mine');
+    const list = data.applications || [];
+    if (list.length === 0) {
+      box.innerHTML =
+        '<p class="muted" style="margin:0">У тебя пока нет оформленной проходки или заявки на этот сезон.</p>';
+      return;
+    }
+    box.innerHTML = list
+      .map(
+        (a) => `
+      <div style="padding:12px 14px;border-radius:12px;background:#0C0E0D;border:1px solid var(--border-strong);margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <strong>${escapeHtml(passTypeLabel(a.passType))}</strong>
+          <span class="px-mini ${a.status === 'approved' ? 'px-resident' : 'px-player'}">${escapeHtml(statusLabel(a.status))}</span>
+        </div>
+        <div class="small muted" style="margin-top:4px">
+          Ник: <code>${escapeHtml(a.minecraftUsername)}</code> · Discord: ${escapeHtml(a.discordTag)}
+        </div>
+      </div>`
+      )
+      .join('');
+  } catch {
+    box.innerHTML = '<span class="muted">Не удалось загрузить статус проходки.</span>';
+  }
+}
 
 function syncUserUi(user) {
   currentUser = user;
-  const guestBox = document.getElementById('auth-guest-box');
-  const userBox = document.getElementById('auth-user-box');
+  const guestBox = document.getElementById('account-guest');
+  const authedBox = document.getElementById('account-authed');
   const topBtn = document.getElementById('topbar-auth-btn');
 
   if (!user) {
     guestBox?.classList.remove('hidden');
-    userBox?.classList.add('hidden');
-    if (topBtn) topBtn.textContent = 'NDZE ID';
+    authedBox?.classList.add('hidden');
+    if (topBtn) topBtn.textContent = 'Кабинет';
     return;
   }
 
   guestBox?.classList.add('hidden');
-  userBox?.classList.remove('hidden');
+  authedBox?.classList.remove('hidden');
   if (topBtn) topBtn.textContent = `@${user.username}`;
 
   const initial = (user.displayName || user.username || 'N').slice(0, 1).toUpperCase();
@@ -140,6 +184,8 @@ function syncUserUi(user) {
     pubLink.setAttribute('data-route', `/u/${user.username}`);
     pubLink.textContent = `/u/${user.username}`;
   }
+
+  void loadMyPasses();
 }
 
 async function restoreSession() {
@@ -191,7 +237,7 @@ regForm?.addEventListener('submit', async (e) => {
       method: 'POST',
       body: JSON.stringify({
         email, password, username, displayName,
-        deviceName: 'Веб-кабинет Мох', platform: 'web',
+        deviceName: 'Сайт Мох SMP', platform: 'web',
       }),
     });
     saveTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken, sessionId: res.sessionId });
@@ -216,7 +262,7 @@ logForm?.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         email: document.getElementById('login-email').value.trim(),
         password: document.getElementById('login-password').value,
-        deviceName: 'Веб-кабинет Мох', platform: 'web',
+        deviceName: 'Сайт Мох SMP', platform: 'web',
       }),
     });
     saveTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken, sessionId: res.sessionId });
@@ -251,7 +297,7 @@ document.getElementById('cab-profile-form')?.addEventListener('submit', async (e
     });
     syncUserUi(updated);
     statusEl.style.color = 'var(--accent)';
-    statusEl.textContent = 'Профиль сохранён и синхронизирован с лаунчером!';
+    statusEl.textContent = 'Настройки профиля сохранены!';
     statusEl.classList.remove('hidden');
   } catch (err) {
     statusEl.style.color = 'var(--danger)';
@@ -266,7 +312,7 @@ document.getElementById('cab-logout-btn')?.addEventListener('click', async () =>
   syncUserUi(null);
 });
 
-// === Server Pass Selection & Application Form ===
+// === Pass Selection & Application Form ===
 document.querySelectorAll('[data-select-pass]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const passVal = btn.getAttribute('data-select-pass');
@@ -295,9 +341,10 @@ document.getElementById('server-apply-form')?.addEventListener('submit', async (
       }),
     });
     statusEl.style.color = 'var(--accent)';
-    statusEl.textContent = `${res.message} (номер заявки: ${res.id.slice(0, 8)})`;
+    statusEl.textContent = `${res.message} (№ ${res.id.slice(0, 8)})`;
     statusEl.classList.remove('hidden');
     e.target.reset();
+    if (currentUser) void loadMyPasses();
   } catch (err) {
     statusEl.style.color = 'var(--danger)';
     statusEl.textContent = err.message;
@@ -308,13 +355,13 @@ document.getElementById('server-apply-form')?.addEventListener('submit', async (
 // === Public Profile ===
 async function renderPublicProfile(username) {
   const card = document.getElementById('profile-card');
-  card.innerHTML = '<div class="muted">Загрузка профиля NDZE ID…</div>';
+  card.innerHTML = '<div class="muted">Загрузка профиля…</div>';
   try {
     const res = await fetch(`/api/v1/public/u/${encodeURIComponent(username)}`);
     if (!res.ok) {
       card.innerHTML = `
         <h2 style="margin-top:0">Профиль @${escapeHtml(username)} скрыт или не найден</h2>
-        <p class="muted">По умолчанию профили NDZE ID закрыты. Владелец может открыть страницу в настройках.</p>
+        <p class="muted">По умолчанию профили закрыты. Владелец может открыть страницу в личном кабинете.</p>
       `;
       return;
     }
@@ -332,7 +379,7 @@ async function renderPublicProfile(username) {
         <div>
           <h1 style="margin:0;font-size:26px">${escapeHtml(p.displayName)}</h1>
           <div class="muted">@${escapeHtml(p.username)}</div>
-          ${joined ? `<div class="small muted" style="margin-top:4px">В Мох с ${escapeHtml(joined)}</div>` : ''}
+          ${joined ? `<div class="small muted" style="margin-top:4px">На проекте с ${escapeHtml(joined)}</div>` : ''}
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
@@ -352,9 +399,8 @@ document.getElementById('profile-search-form')?.addEventListener('submit', (e) =
   if (val) navigate(`/u/${encodeURIComponent(val)}`);
 });
 
-// === Releases & Health ===
+// === Standalone Launcher Releases & API Health ===
 async function hydrateReleaseLinks() {
-  const badge = document.getElementById('release-badge');
   const status = document.getElementById('release-status');
   const winBtn = document.getElementById('btn-win-exe');
   const appImgBtn = document.getElementById('btn-linux-appimage');
@@ -364,7 +410,6 @@ async function hydrateReleaseLinks() {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
     if (!res.ok) throw new Error();
     const rel = await res.json();
-    if (rel.tag_name && badge) badge.textContent = `Релиз ${rel.tag_name}`;
     const assets = Array.isArray(rel.assets) ? rel.assets : [];
     const exe = assets.find((a) => a.name.endsWith('.exe'));
     const msi = assets.find((a) => a.name.endsWith('.msi'));
@@ -376,7 +421,7 @@ async function hydrateReleaseLinks() {
       debBtn.href = deb.browser_download_url;
       debBtn.textContent = 'Linux (.deb)';
     }
-    if (status && assets.length) status.textContent = `${rel.tag_name} · файлов в релизе: ${assets.length}`;
+    if (status && assets.length) status.textContent = `Последний релиз ${rel.tag_name} · файлов: ${assets.length}`;
   } catch {
     if (winBtn) winBtn.href = RELEASES_URL;
     if (appImgBtn) appImgBtn.href = RELEASES_URL;
@@ -389,9 +434,9 @@ async function checkApiHealth() {
   try {
     const res = await fetch('/health');
     const data = await res.json();
-    if (pill && data.status === 'ok') pill.textContent = 'mox.ndze.fun онлайн';
+    if (pill && data.status === 'ok') pill.textContent = 'Сервер онлайн';
   } catch {
-    if (pill) pill.textContent = 'NDZE ID офлайн';
+    if (pill) pill.textContent = 'Сервер офлайн';
   }
 }
 
