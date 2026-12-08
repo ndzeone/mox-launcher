@@ -52,6 +52,21 @@ services:
       - ./apps/web:/usr/share/nginx/html:ro
       - ./apps/web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
+  bot:
+    build:
+      context: ./apps/bot
+      dockerfile: Dockerfile
+    container_name: mokh-bot
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://mokh:${POSTGRES_PASSWORD:-mokh_dev_password}@postgres:5432/mokh
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-https://mox.ndze.fun}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+
 volumes:
   mokh_pgdata:
   mokh_avatars:
