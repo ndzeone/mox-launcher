@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+apps/api/node_modules/
+apps/desktop/node_modules/
+
+# Build outputs
+dist/
+apps/api/dist/
+apps/desktop/dist/
+apps/desktop/src-tauri/target/
+
+# Environment & secrets
+.env
+.env.local
+apps/api/.env
+apps/desktop/.env
+
+# Local runtime data & uploads
+apps/api/uploads/
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
