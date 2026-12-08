@@ -85,6 +85,7 @@ describe('NDZE ID public profile privacy & migrations', () => {
       'bio',
       'createdAt',
       'displayName',
+      'favoriteAnime',
       'username',
     ]);
     expect(body.username).toBe('ndze_player');

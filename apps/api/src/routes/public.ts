@@ -24,11 +24,12 @@ export function registerPublicRoutes(
         username: string;
         display_name: string;
         bio: string;
+        favorite_anime: string;
         avatar_filename: string | null;
         is_public: boolean;
         created_at: Date;
       }>(
-        `SELECT username, display_name, bio, avatar_filename, is_public, created_at
+        `SELECT username, display_name, bio, favorite_anime, avatar_filename, is_public, created_at
          FROM users
          WHERE LOWER(username) = $1 AND is_public = TRUE
          LIMIT 1`,
@@ -44,6 +45,7 @@ export function registerPublicRoutes(
         username: user.username,
         displayName: user.display_name,
         bio: user.bio,
+        favoriteAnime: user.favorite_anime,
         avatarUrl: user.avatar_filename
           ? `${config.publicApiBaseUrl}/avatars/${user.avatar_filename}`
           : null,

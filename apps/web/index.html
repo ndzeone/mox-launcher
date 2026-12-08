@@ -6,14 +6,20 @@
     <title>Мох — минималистичный лаунчер Minecraft Java Edition</title>
     <meta
       name="description"
-      content="Мох — аккуратный открытый лаунчер Minecraft Java Edition для Windows и Linux (включая CachyOS) с единым NDZE ID, Modrinth, .mrpack и резервными копиями миров."
+      content="Мох — минималистичный открытый лаунчер Minecraft Java Edition для Windows и Linux (CachyOS) с единым NDZE ID, Modrinth, .mrpack и бэкапами миров."
     />
     <meta name="theme-color" content="#101210" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
     <header class="topbar">
-      <div class="container topbar-inner">
+      <div class="shell topbar-inner">
         <a href="/" class="brand" id="brand-link">
           <span class="brand-mark" aria-hidden="true">
             <span class="lit"></span><span></span><span class="lit"></span>
@@ -26,117 +32,117 @@
         <nav class="nav" aria-label="Навигация">
           <a href="/#download">Скачать</a>
           <a href="/#features">Возможности</a>
-          <a href="/#profiles">NDZE ID</a>
+          <a href="/#anime">Аниме</a>
+          <a href="/#cabinet">NDZE ID</a>
           <a
             href="https://github.com/ndzeone/mox-launcher"
             target="_blank"
             rel="noreferrer"
-            class="nav-pill"
+            class="nav-link-gh"
           >
             GitHub
           </a>
         </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="topbar-auth-btn" class="btn btn-primary btn-sm">
+            Войти / NDZE ID
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- Public Profile View (/u/:username) -->
-    <main id="profile-view" class="container profile-view hidden">
+    <main id="profile-view" class="shell profile-view hidden">
       <a href="/" class="back-link" id="back-home-link">← На главную Мох</a>
       <div id="profile-card" class="profile-card">
-        <div class="profile-loading">Загрузка профиля NDZE ID…</div>
+        <div class="muted">Загрузка профиля NDZE ID…</div>
       </div>
     </main>
 
     <!-- Main Landing View -->
     <main id="landing-view">
-      <!-- Hero -->
-      <section class="hero container" id="download">
-        <div class="hero-card">
-          <div class="hero-art" aria-hidden="true">
-            <svg
-              viewBox="0 0 160 64"
-              preserveAspectRatio="xMidYMid slice"
-              class="pixel-svg"
-            >
-              <rect x="0" y="0" width="160" height="10" fill="#11161A" />
-              <rect x="0" y="10" width="160" height="10" fill="#172125" />
-              <rect x="0" y="20" width="160" height="9" fill="#1F2E2F" />
-              <rect x="0" y="29" width="160" height="8" fill="#2A403A" />
-              <rect x="0" y="37" width="160" height="8" fill="#375347" />
+      <!-- Full-width Responsive Hero -->
+      <section class="hero-band" id="download">
+        <div class="hero-art-bg" aria-hidden="true">
+          <svg
+            viewBox="0 0 240 80"
+            preserveAspectRatio="xMidYMid slice"
+            class="pixel-svg"
+          >
+            <rect x="0" y="0" width="240" height="14" fill="#0F1418" />
+            <rect x="0" y="14" width="240" height="12" fill="#151F23" />
+            <rect x="0" y="26" width="240" height="12" fill="#1C2B2C" />
+            <rect x="0" y="38" width="240" height="12" fill="#253935" />
+            <rect x="0" y="50" width="240" height="30" fill="#121714" />
 
-              <rect x="18" y="6" width="1" height="1" fill="#EDF2EE" opacity="0.85" />
-              <rect x="34" y="11" width="1" height="1" fill="#86DF9C" opacity="0.7" />
-              <rect x="52" y="5" width="1" height="1" fill="#EDF2EE" opacity="0.6" />
-              <rect x="78" y="9" width="1" height="1" fill="#EDF2EE" opacity="0.75" />
-              <rect x="96" y="4" width="1" height="1" fill="#86DF9C" opacity="0.6" />
-              <rect x="114" y="12" width="1" height="1" fill="#EDF2EE" opacity="0.55" />
-              <rect x="144" y="7" width="1" height="1" fill="#EDF2EE" opacity="0.8" />
-              <rect x="128" y="8" width="6" height="6" fill="#DCE9DF" />
-              <rect x="130" y="8" width="4" height="5" fill="#11161A" />
+            <!-- Stars & crescent moon -->
+            <rect x="22" y="8" width="1" height="1" fill="#EDF2EE" opacity="0.85" />
+            <rect x="48" y="14" width="1" height="1" fill="#86DF9C" opacity="0.8" />
+            <rect x="82" y="6" width="1" height="1" fill="#EDF2EE" opacity="0.65" />
+            <rect x="128" y="11" width="1" height="1" fill="#EDF2EE" opacity="0.75" />
+            <rect x="164" y="7" width="1" height="1" fill="#86DF9C" opacity="0.7" />
+            <rect x="218" y="15" width="1" height="1" fill="#EDF2EE" opacity="0.7" />
+            <rect x="192" y="10" width="8" height="8" fill="#DCE9DF" />
+            <rect x="195" y="10" width="5" height="6" fill="#0F1418" />
 
-              <rect x="24" y="16" width="18" height="2" fill="#253635" />
-              <rect x="28" y="14" width="10" height="2" fill="#2D423F" />
-              <rect x="92" y="18" width="22" height="2" fill="#253635" />
-              <rect x="97" y="16" width="12" height="2" fill="#2D423F" />
+            <!-- Far mountains -->
+            <polygon
+              points="0,56 0,42 24,31 52,41 84,27 118,40 154,28 188,39 216,25 240,36 240,56"
+              fill="#1B2823"
+            />
+            <!-- Moss hills -->
+            <polygon
+              points="0,66 0,51 36,46 78,53 122,45 168,54 206,47 240,52 240,66"
+              fill="#15201B"
+            />
 
-              <polygon
-                points="0,44 0,34 14,27 28,33 44,24 62,33 80,26 98,35 118,22 138,31 160,25 160,44"
-                fill="#1E2C26"
-              />
-              <polygon
-                points="0,52 0,41 22,37 46,42 74,36 104,43 132,37 160,41 160,52"
-                fill="#19251F"
-              />
+            <!-- Pixel pines -->
+            <g fill="#0E1511">
+              <rect x="14" y="42" width="2" height="2" /><rect x="13" y="44" width="4" height="3" /><rect x="12" y="47" width="6" height="8" />
+              <rect x="34" y="44" width="2" height="2" /><rect x="33" y="46" width="4" height="3" /><rect x="32" y="49" width="6" height="7" />
+              <rect x="174" y="43" width="2" height="2" /><rect x="173" y="45" width="4" height="3" /><rect x="172" y="48" width="6" height="8" />
+              <rect x="204" y="41" width="2" height="2" /><rect x="203" y="43" width="4" height="3" /><rect x="202" y="46" width="6" height="9" />
+              <rect x="222" y="44" width="2" height="2" /><rect x="221" y="46" width="4" height="3" /><rect x="220" y="49" width="6" height="7" />
+            </g>
 
-              <g fill="#121A15">
-                <rect x="12" y="33" width="2" height="2" /><rect x="11" y="35" width="4" height="3" /><rect x="10" y="38" width="6" height="6" />
-                <rect x="27" y="35" width="2" height="2" /><rect x="26" y="37" width="4" height="3" /><rect x="25" y="40" width="6" height="5" />
-                <rect x="44" y="34" width="2" height="2" /><rect x="43" y="36" width="4" height="3" /><rect x="42" y="39" width="6" height="6" />
-                <rect x="110" y="33" width="2" height="2" /><rect x="109" y="35" width="4" height="3" /><rect x="108" y="38" width="6" height="6" />
-                <rect x="127" y="35" width="2" height="2" /><rect x="126" y="37" width="4" height="3" /><rect x="125" y="40" width="6" height="5" />
-                <rect x="140" y="34" width="2" height="2" /><rect x="139" y="36" width="4" height="3" /><rect x="138" y="39" width="6" height="6" />
-              </g>
+            <!-- Cozy glowing cabin -->
+            <rect x="114" y="48" width="13" height="8" fill="#121714" />
+            <rect x="112" y="46" width="17" height="2" fill="#233129" />
+            <rect x="114" y="44" width="13" height="2" fill="#2D4035" />
+            <rect x="117" y="51" width="2.5" height="2.5" fill="#F2D07D" />
+            <rect x="122" y="51" width="2.5" height="2.5" fill="#F2D07D" />
 
-              <rect x="74" y="38" width="11" height="7" fill="#141916" />
-              <rect x="72" y="37" width="15" height="2" fill="#222E27" />
-              <rect x="74" y="35" width="11" height="2" fill="#2B3A31" />
-              <rect x="77" y="40" width="2" height="2" fill="#F2D07D" />
-              <rect x="81" y="40" width="2" height="2" fill="#F2D07D" />
-              <rect x="83" y="33" width="2" height="4" fill="#1D2621" />
+            <!-- Fireflies -->
+            <rect class="firefly f1" x="56" y="49" width="1.4" height="1.4" fill="#86DF9C" />
+            <rect class="firefly f2" x="96" y="46" width="1.4" height="1.4" fill="#86DF9C" />
+            <rect class="firefly f3" x="148" y="50" width="1.4" height="1.4" fill="#86DF9C" />
+            <rect class="firefly f4" x="186" y="47" width="1.4" height="1.4" fill="#86DF9C" />
+          </svg>
+        </div>
+        <div class="hero-vignette" aria-hidden="true"></div>
 
-              <rect x="0" y="46" width="160" height="18" fill="#121714" />
-              <rect x="0" y="46" width="160" height="2" fill="#25382D" />
-              <rect x="12" y="46" width="16" height="2" fill="#3B5E48" />
-              <rect x="58" y="46" width="24" height="2" fill="#3B5E48" />
-              <rect x="112" y="46" width="20" height="2" fill="#3B5E48" />
-
-              <rect class="firefly f1" x="36" y="42" width="1.2" height="1.2" fill="#86DF9C" />
-              <rect class="firefly f2" x="64" y="39" width="1.2" height="1.2" fill="#86DF9C" />
-              <rect class="firefly f3" x="94" y="43" width="1.2" height="1.2" fill="#86DF9C" />
-              <rect class="firefly f4" x="122" y="40" width="1.2" height="1.2" fill="#86DF9C" />
-            </svg>
-          </div>
-          <div class="hero-overlay"></div>
-
-          <div class="hero-content">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
             <div class="badge-row">
               <span class="pill accent" id="release-badge">Релиз v0.1.0</span>
               <span class="pill">Windows 10/11</span>
               <span class="pill">Linux · CachyOS</span>
-              <span class="pill">Открытый исходный код</span>
+              <span class="pill">Tauri 2 + Rust</span>
             </div>
 
             <h1>Спокойный и быстрый лаунчер Minecraft</h1>
             <p class="hero-lead">
               Изолированные сборки, каталог Modrinth, обмен <code>.mrpack</code> без утечки
-              сессий и единый <strong>NDZE ID</strong> для синхронизации между ПК и ноутбуком.
+              сессий и единый <strong>NDZE ID</strong> — создай аккаунт прямо здесь и сразу
+              войди в лаунчере на ПК и ноутбуке.
             </p>
 
             <div class="cta-row">
               <a
                 id="btn-win-exe"
                 href="https://github.com/ndzeone/mox-launcher/releases/latest"
-                class="btn btn-primary"
+                class="btn btn-primary btn-lg"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -145,161 +151,380 @@
               <a
                 id="btn-linux-appimage"
                 href="https://github.com/ndzeone/mox-launcher/releases/latest"
-                class="btn"
+                class="btn btn-lg"
                 target="_blank"
                 rel="noreferrer"
               >
-                Скачать для Linux (.AppImage)
+                Linux (.AppImage)
               </a>
               <a
                 id="btn-linux-deb"
                 href="https://github.com/ndzeone/mox-launcher/releases/latest"
-                class="btn btn-ghost"
+                class="btn btn-ghost btn-lg"
                 target="_blank"
                 rel="noreferrer"
               >
                 .deb / .rpm / все файлы
               </a>
             </div>
-            <p class="small muted" id="release-status">
-              Установщики автоматически собираются через GitHub Actions для Windows и Linux.
-            </p>
+
+            <div class="hero-sub-actions">
+              <button type="button" class="link-accent" id="hero-open-register">
+                Создать аккаунт NDZE ID на сайте →
+              </button>
+              <span class="muted small" id="release-status">
+                Автосборка установщиков в GitHub Actions.
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive Desktop Window Preview -->
+          <div class="window-mock" aria-label="Предпросмотр лаунчера Мох">
+            <div class="window-chrome">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="window-title">Мох — Настольный клиент</span>
+              <span class="pill accent" id="api-health-pill" style="margin-left:auto;font-size:11px;padding:2px 8px">
+                Проверка NDZE ID…
+              </span>
+            </div>
+            <div class="window-body">
+              <div class="mock-sidebar">
+                <button type="button" class="mock-nav active" data-mock-tab="home">Главная</button>
+                <button type="button" class="mock-nav" data-mock-tab="instances">Сборки</button>
+                <button type="button" class="mock-nav" data-mock-tab="downloads">Загрузки</button>
+                <div class="mock-user">
+                  <div class="mock-avatar" id="mock-user-avatar">N</div>
+                  <div style="min-width:0">
+                    <div class="mock-user-name" id="mock-user-name">NDZE ID</div>
+                    <div class="mock-user-sub" id="mock-user-sub">Войдите на сайте</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mock-main" id="mock-panel-home">
+                <div class="mock-hero">
+                  <div>
+                    <div class="mock-hero-title">Выживание с другом</div>
+                    <div class="mock-hero-meta">Minecraft 1.21.4 · Fabric · 4096 МБ</div>
+                  </div>
+                  <div class="mock-play">▶ Играть</div>
+                </div>
+                <div class="mock-grid">
+                  <div class="mock-card">
+                    <strong>Чистая ваниль</strong>
+                    <span>1.21.4 · Готова к запуску</span>
+                  </div>
+                  <div class="mock-card">
+                    <strong>Наш сервер</strong>
+                    <span class="accent-text">● Онлайн · 2/10 · 18 мс</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mock-main hidden" id="mock-panel-instances">
+                <div class="mock-card">
+                  <strong>Каталог Modrinth</strong>
+                  <span>Sodium, Lithium, Iris · обязательные зависимости видны до установки</span>
+                </div>
+                <div class="mock-card">
+                  <strong>Экспорт .mrpack</strong>
+                  <span>Отправка сборки другу без токенов, сессий и личных путей</span>
+                </div>
+              </div>
+
+              <div class="mock-main hidden" id="mock-panel-downloads">
+                <div class="mock-card">
+                  <strong>Установка «Выживание с другом»</strong>
+                  <span>Проверка SHA-1 · 412 МБ / 412 МБ · 48 МБ/с</span>
+                  <div class="mock-bar"><div class="mock-bar-fill"></div></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Desktop UI Preview -->
-      <section class="container preview-section">
-        <div class="window-mock">
-          <div class="window-chrome">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            <span class="window-title">Мох — Главная</span>
-          </div>
-          <div class="window-body">
-            <div class="mock-sidebar">
-              <div class="mock-nav active">Главная</div>
-              <div class="mock-nav">Сборки</div>
-              <div class="mock-nav">Загрузки</div>
-              <div class="mock-nav">Настройки</div>
-              <div class="mock-user">
-                <div class="mock-avatar">N</div>
-                <div>
-                  <div class="mock-user-name">NDZE</div>
-                  <div class="mock-user-sub">@ndze</div>
-                </div>
-              </div>
-            </div>
-            <div class="mock-main">
-              <div class="mock-hero">
-                <div>
-                  <div class="mock-hero-title">Выживание с другом</div>
-                  <div class="mock-hero-meta">Minecraft 1.21.4 · Fabric 0.16.10 · 4096 МБ</div>
-                </div>
-                <div class="mock-play">▶ Играть</div>
-              </div>
-              <div class="mock-grid">
-                <div class="mock-card">
-                  <strong>Чистая ваниль</strong>
-                  <span>1.21.4 · Готова</span>
-                </div>
-                <div class="mock-card">
-                  <strong>Наш сервер</strong>
-                  <span class="accent-text">● Онлайн · 2/10 · 18 мс</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Features -->
-      <section class="container features-section" id="features">
+      <!-- Features Grid -->
+      <section class="shell section-block" id="features">
         <div class="section-head">
           <h2>Всё нужное для игры каждый день</h2>
-          <p class="muted">Никакой рекламы, лишнего шума и тяжёлых фоновых процессов — Rust + Tauri 2.</p>
+          <p class="muted">
+            Адаптивный интерфейс, быстрое Rust-ядро без лишних процессов и полная открытость кода.
+          </p>
         </div>
 
         <div class="bento-grid">
           <article class="card">
+            <span class="card-tag">01</span>
             <h3>Изолированные сборки</h3>
             <p class="muted">
               У каждой сборки своя папка, версия игры, загрузчик (Vanilla, Fabric, Forge, NeoForge),
-              моды, миры и настройки производительности.
+              моды, миры и настройки ОЗУ/JVM.
             </p>
           </article>
           <article class="card">
-            <h3>NDZE ID и синхронизация</h3>
+            <span class="card-tag">02</span>
+            <h3>NDZE ID на сайте и в лаунчере</h3>
             <p class="muted">
-              Войдите на ноутбуке и сразу увидите аватар, список игровых аккаунтов и сборок.
-              Токены Microsoft остаются только в системном хранилище каждого устройства.
+              Зарегистрируйся здесь, настрой аватар и публичный профиль — и сразу войди под этим же
+              аккаунтом в лаунчере на Windows и Linux.
             </p>
           </article>
           <article class="card">
+            <span class="card-tag">03</span>
             <h3>Modrinth и .mrpack</h3>
             <p class="muted">
-              Поиск модов с показом обязательных зависимостей, импорт с предпросмотром состава и
-              экспорт сборок другу с автоматическим удалением ключей и сессий.
+              Поиск модов с показом обязательных зависимостей, предпросмотр состава .mrpack перед
+              импортом и безопасный экспорт без секретов.
             </p>
           </article>
           <article class="card">
-            <h3>Подбор Java и проверка файлов</h3>
+            <span class="card-tag">04</span>
+            <h3>Автоподбор Java и проверка SHA-1</h3>
             <p class="muted">
-              Автопоиск и установка Eclipse Adoptium Temurin (8/17/21), проверка целостности
-              по SHA-1 без потери миров и понятные отчёты о сбоях.
+              Установка Adoptium Temurin 8/17/21 в один клик, восстановление повреждённых файлов
+              с сохранением миров и понятные отчёты о сбоях.
             </p>
           </article>
           <article class="card">
+            <span class="card-tag">05</span>
             <h3>Избранные серверы</h3>
             <p class="muted">
-              Живой пинг, количество игроков и мгновенный запуск выбранной сборки с подключением
-              прямо на сервер.
+              Живой пинг, онлайн игроков и прямой вход на сервер в один клик прямо с главного экрана.
             </p>
           </article>
           <article class="card">
-            <h3>Бэкапы миров</h3>
+            <span class="card-tag">06</span>
+            <h3>Резервные копии миров</h3>
             <p class="muted">
-              Ручные копии и копии перед обновлением сборки. Перед восстановлением Мох
-              всегда сохраняет текущее состояние мира.
+              Ручные копии и бэкапы перед обновлением сборки. Перед восстановлением всегда
+              создаётся страховочная копия текущего мира.
             </p>
           </article>
         </div>
       </section>
 
-      <!-- NDZE ID Server & Public Profile Lookup -->
-      <section class="container profiles-section" id="profiles">
-        <div class="card profiles-box">
-          <div>
-            <h2>Публичные профили NDZE ID</h2>
-            <p class="muted">
-              По умолчанию профили закрыты. Если пользователь открыл свой профиль в настройках Мох,
-              его страницу можно посмотреть по адресу <code>/u/username</code> — без почты, устройств
-              и привязанных аккаунтов.
+      <!-- Anime Corner Section -->
+      <section class="shell section-block" id="anime">
+        <div class="anime-banner">
+          <div class="anime-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 120" class="anime-svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="animeSky" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#131922" />
+                  <stop offset="55%" stop-color="#1D2B2A" />
+                  <stop offset="100%" stop-color="#131D18" />
+                </linearGradient>
+              </defs>
+              <rect width="220" height="120" fill="url(#animeSky)" />
+              <!-- Glowing full moon + sakura / twilight petals -->
+              <circle cx="168" cy="36" r="22" fill="#86DF9C" opacity="0.14" />
+              <circle cx="168" cy="36" r="14" fill="#DCE9DF" opacity="0.9" />
+              <!-- Torii silhouette -->
+              <g fill="#0E1311">
+                <rect x="64" y="54" width="66" height="5" rx="1" />
+                <rect x="70" y="63" width="54" height="4" />
+                <rect x="77" y="58" width="6" height="48" />
+                <rect x="111" y="58" width="6" height="48" />
+                <rect x="94" y="58" width="6" height="8" />
+              </g>
+              <rect x="0" y="102" width="220" height="18" fill="#0D110F" />
+              <!-- Drifting petals / fireflies -->
+              <circle class="firefly f1" cx="42" cy="34" r="2" fill="#86DF9C" />
+              <circle class="firefly f2" cx="128" cy="28" r="1.8" fill="#F2D07D" />
+              <circle class="firefly f3" cx="144" cy="74" r="2.2" fill="#86DF9C" />
+              <circle class="firefly f4" cx="56" cy="82" r="1.8" fill="#DCE9DF" />
+            </svg>
+          </div>
+          <div class="anime-content">
+            <span class="pill accent">Аниме-уголок NDZE ID</span>
+            <h2 id="anime-showcase-title">Любимое аниме в твоём профиле</h2>
+            <p class="muted" id="anime-showcase-desc">
+              Укажи своё любимое аниме в кабинете NDZE ID — оно будет отображаться здесь и на твоей
+              публичной странице <code>/u/username</code>. А если напишешь название своего любимого
+              тайтла, оформим этот блок специально под него!
             </p>
-            <div class="server-pill-row">
-              <span class="pill" id="api-health-pill">Проверка сервера NDZE ID…</span>
-              <span class="pill">URL для лаунчера: <code id="api-url-display"></code></span>
+            <div class="cta-row" style="margin-top:14px;margin-bottom:0">
+              <button type="button" class="btn btn-primary" id="anime-edit-btn">
+                Указать любимое аниме
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NDZE ID Web Cabinet & Account Creation -->
+      <section class="shell section-block" id="cabinet">
+        <div class="section-head">
+          <h2>NDZE ID — единый аккаунт для сайта и лаунчера</h2>
+          <p class="muted">
+            Создай аккаунт прямо на сайте и используй те же почту и пароль в настольном лаунчере Мох.
+          </p>
+        </div>
+
+        <div class="cabinet-grid">
+          <!-- Left: Register / Login OR Signed-in Cabinet -->
+          <div class="card cabinet-card">
+            <!-- Guest Auth Forms -->
+            <div id="auth-guest-box">
+              <div class="tabs">
+                <button type="button" class="tab-btn active" id="tab-register">Регистрация</button>
+                <button type="button" class="tab-btn" id="tab-login">Вход</button>
+              </div>
+
+              <form id="register-form">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="reg-email">Почта</label>
+                    <input id="reg-email" type="email" required placeholder="you@example.com" />
+                  </div>
+                  <div class="field">
+                    <label for="reg-username">Username (для /u/username)</label>
+                    <input
+                      id="reg-username"
+                      type="text"
+                      required
+                      pattern="[a-zA-Z0-9_]{3,24}"
+                      placeholder="ndze_player"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="reg-display">Отображаемое имя</label>
+                    <input id="reg-display" type="text" placeholder="NDZE" />
+                  </div>
+                  <div class="field">
+                    <label for="reg-anime">Любимое аниме (необязательно)</label>
+                    <input id="reg-anime" type="text" placeholder="Например: Frieren / Атака титанов" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="reg-password">Пароль (минимум 8 символов)</label>
+                  <input id="reg-password" type="password" required minlength="8" placeholder="••••••••" />
+                </div>
+
+                <p class="form-error hidden" id="reg-error"></p>
+                <button type="submit" class="btn btn-primary" style="width:100%">
+                  Создать NDZE ID
+                </button>
+              </form>
+
+              <form id="login-form" class="hidden">
+                <div class="field">
+                  <label for="login-email">Почта</label>
+                  <input id="login-email" type="email" required placeholder="you@example.com" />
+                </div>
+                <div class="field">
+                  <label for="login-password">Пароль</label>
+                  <input id="login-password" type="password" required placeholder="••••••••" />
+                </div>
+                <p class="form-error hidden" id="login-error"></p>
+                <button type="submit" class="btn btn-primary" style="width:100%">
+                  Войти в NDZE ID
+                </button>
+              </form>
+            </div>
+
+            <!-- Authenticated Cabinet -->
+            <div id="auth-user-box" class="hidden">
+              <div class="cabinet-user-head">
+                <div class="profile-avatar sm" id="cab-avatar">N</div>
+                <div style="flex:1;min-width:0">
+                  <strong id="cab-display-title">NDZE</strong>
+                  <div class="small muted" id="cab-email-sub">you@example.com</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-danger" id="cab-logout-btn">
+                  Выйти
+                </button>
+              </div>
+
+              <form id="cab-profile-form" style="margin-top:14px">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="cab-display">Отображаемое имя</label>
+                    <input id="cab-display" type="text" required />
+                  </div>
+                  <div class="field">
+                    <label for="cab-username">Username</label>
+                    <input id="cab-username" type="text" required pattern="[a-zA-Z0-9_]{3,24}" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="cab-anime">Любимое аниме</label>
+                  <input id="cab-anime" type="text" placeholder="Укажи любимое аниме…" />
+                </div>
+
+                <div class="field">
+                  <label for="cab-bio">Короткое описание</label>
+                  <input id="cab-bio" type="text" placeholder="Играю в ваниль и Fabric с другом" />
+                </div>
+
+                <div class="field">
+                  <label for="cab-avatar-file">Загрузить новый аватар (PNG/JPEG/WebP до 2 МБ)</label>
+                  <input id="cab-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
+                </div>
+
+                <label class="checkbox-row">
+                  <input id="cab-public" type="checkbox" />
+                  <span>
+                    Открыть публичный профиль
+                    <a id="cab-public-link" href="/u/ndze" class="link-accent">/u/ndze</a>
+                  </span>
+                </label>
+
+                <p class="form-status hidden" id="cab-status"></p>
+                <button type="submit" class="btn btn-primary">Сохранить профиль</button>
+              </form>
             </div>
           </div>
 
-          <form id="profile-search-form" class="profile-search">
-            <label for="username-input" class="small muted">Найти публичный профиль</label>
-            <div class="search-row">
-              <input
-                id="username-input"
-                type="text"
-                placeholder="username"
-                pattern="[a-zA-Z0-9_]{3,24}"
-                required
-              />
-              <button type="submit" class="btn btn-primary">Открыть</button>
+          <!-- Right: Connect to Launcher + Public Profile Search -->
+          <div class="cabinet-side">
+            <div class="card">
+              <h3>Как войти в лаунчере Мох</h3>
+              <ol class="steps-list">
+                <li>Создай аккаунт <strong>NDZE ID</strong> в форме слева (или войди).</li>
+                <li>Открой лаунчер <strong>Мох</strong> → «Войти в NDZE ID».</li>
+                <li>Укажи адрес сервера и введи ту же почту и пароль:</li>
+              </ol>
+              <div class="copy-box">
+                <code id="api-url-display">http://48.102.207.125</code>
+                <button type="button" class="btn btn-sm" id="copy-server-btn">Скопировать</button>
+              </div>
+              <p class="small muted" style="margin-top:10px">
+                После входа лаунчер автоматически синхронизирует твой аватар, профиль, игровые
+                аккаунты и сборки между ПК и ноутбуком.
+              </p>
             </div>
-          </form>
+
+            <div class="card">
+              <h3>Поиск публичного профиля</h3>
+              <p class="small muted" style="margin-bottom:12px">
+                По умолчанию профили скрыты. Открытые профили доступны по адресу
+                <code>/u/username</code>.
+              </p>
+              <form id="profile-search-form" class="search-row">
+                <input
+                  id="username-input"
+                  type="text"
+                  placeholder="Введите username…"
+                  pattern="[a-zA-Z0-9_]{3,24}"
+                  required
+                />
+                <button type="submit" class="btn btn-primary">Открыть</button>
+              </form>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div class="container footer-inner">
+      <div class="shell footer-inner">
         <span>Мох · открытый лаунчер Minecraft Java Edition</span>
         <span class="muted small">
           Не является официальным продуктом Minecraft и не связан с Mojang AB или Microsoft.

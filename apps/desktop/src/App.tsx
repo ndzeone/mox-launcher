@@ -44,7 +44,7 @@ function deterministicOfflineUuid(nickname: string): string {
 export const App: React.FC = () => {
   const [nav, setNav] = useState<NavSection>('home');
   const [apiUrl, setApiUrl] = useState<string>(
-    (import.meta.env.VITE_NDZE_API_URL as string | undefined) || 'http://localhost:4000'
+    (import.meta.env.VITE_NDZE_API_URL as string | undefined) || 'http://48.102.207.125'
   );
   const apiRef = useRef<NdzeApiClient>(new NdzeApiClient(apiUrl));
 

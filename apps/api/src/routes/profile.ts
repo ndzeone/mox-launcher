@@ -19,6 +19,7 @@ const updateProfileSchema = z.object({
     .optional(),
   displayName: z.string().trim().min(1).max(40).optional(),
   bio: z.string().trim().max(240).optional(),
+  favoriteAnime: z.string().trim().max(120).optional(),
   isPublic: z.boolean().optional(),
 });
 
@@ -39,11 +40,12 @@ export function registerProfileRoutes(
         username: string;
         display_name: string;
         bio: string;
+        favorite_anime: string;
         avatar_filename: string | null;
         is_public: boolean;
         created_at: Date;
       }>(
-        `SELECT id, email, username, display_name, bio, avatar_filename, is_public, created_at
+        `SELECT id, email, username, display_name, bio, favorite_anime, avatar_filename, is_public, created_at
          FROM users WHERE id = $1`,
         [request.auth!.userId]
       );
@@ -59,6 +61,7 @@ export function registerProfileRoutes(
         username: user.username,
         displayName: user.display_name,
         bio: user.bio,
+        favoriteAnime: user.favorite_anime,
         avatarUrl: user.avatar_filename
           ? `${config.publicApiBaseUrl}/avatars/${user.avatar_filename}`
           : null,
@@ -79,7 +82,7 @@ export function registerProfileRoutes(
           .send({ error: parsed.error.issues[0]?.message ?? 'Некорректные данные.' });
       }
 
-      const { username, displayName, bio, isPublic } = parsed.data;
+      const { username, displayName, bio, favoriteAnime, isPublic } = parsed.data;
       if (username) {
         const dup = await db.query<{ id: string }>(
           'SELECT id FROM users WHERE LOWER(username) = $1 AND id <> $2 LIMIT 1',
@@ -96,6 +99,7 @@ export function registerProfileRoutes(
         username: string;
         display_name: string;
         bio: string;
+        favorite_anime: string;
         avatar_filename: string | null;
         is_public: boolean;
         created_at: Date;
@@ -104,14 +108,16 @@ export function registerProfileRoutes(
          SET username = COALESCE($1, username),
              display_name = COALESCE($2, display_name),
              bio = COALESCE($3, bio),
-             is_public = COALESCE($4, is_public),
+             favorite_anime = COALESCE($4, favorite_anime),
+             is_public = COALESCE($5, is_public),
              updated_at = NOW()
-         WHERE id = $5
-         RETURNING id, email, username, display_name, bio, avatar_filename, is_public, created_at`,
+         WHERE id = $6
+         RETURNING id, email, username, display_name, bio, favorite_anime, avatar_filename, is_public, created_at`,
         [
           username ? username.toLowerCase() : null,
           displayName ?? null,
           bio ?? null,
+          favoriteAnime ?? null,
           typeof isPublic === 'boolean' ? isPublic : null,
           request.auth!.userId,
         ]
@@ -124,6 +130,7 @@ export function registerProfileRoutes(
         username: user.username,
         displayName: user.display_name,
         bio: user.bio,
+        favoriteAnime: user.favorite_anime,
         avatarUrl: user.avatar_filename
           ? `${config.publicApiBaseUrl}/avatars/${user.avatar_filename}`
           : null,
