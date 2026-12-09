@@ -45,10 +45,14 @@ async function apiFetch(path, options = {}) {
 // === Multi-page SPA Router ===
 const STATIC_PAGES = {
   '/': 'page-home',
+  '/crafts': 'page-crafts',
   '/apply': 'page-apply',
   '/shop': 'page-shop',
   '/passes': 'page-shop',
   '/rules': 'page-rules',
+  '/team': 'page-team',
+  '/jobs': 'page-jobs',
+  '/admin': 'page-admin',
   '/media': 'page-media',
   '/launcher': 'page-launcher',
   '/account': 'page-account',
@@ -87,6 +91,12 @@ function renderRoute() {
   if (targetId === 'page-account' && currentUser) {
     void loadMyPasses();
     void loadMySessions();
+  }
+  if (targetId === 'page-team') {
+    void loadRoster();
+  }
+  if (targetId === 'page-admin') {
+    void loadAdminDashboard();
   }
 }
 
@@ -451,20 +461,37 @@ document.getElementById('shop-order-form')?.addEventListener('submit', async (e)
   const statusEl = document.getElementById('shop-order-status');
   statusEl.classList.add('hidden');
   try {
-    const tier = document.getElementById('shop-tier').value;
+    const itemId = document.getElementById('shop-tier').value;
+    const minecraftUsername = document.getElementById('shop-nick').value.trim();
+    const discordTag = document.getElementById('shop-discord').value.trim();
     const comment = document.getElementById('shop-comment').value.trim();
-    const res = await apiFetch('/api/v1/applications', {
+
+    const payRes = await apiFetch('/api/v1/payments/tbank/init', {
       method: 'POST',
-      body: JSON.stringify({
-        minecraftUsername: document.getElementById('shop-nick').value.trim(),
-        discordTag: document.getElementById('shop-discord').value.trim(),
-        passType: tier,
-        aboutText: `Заказ платной проходки (${passTypeLabel(tier)})`,
-        plansText: comment,
-      }),
+      body: JSON.stringify({ itemId, minecraftUsername, discordTag }),
     });
+
+    if (payRes.mode === 'tbank_tpay' && payRes.paymentUrl) {
+      window.location.href = payRes.paymentUrl;
+      return;
+    }
+
+    // Fallback: also create application entry so admin sees it in Discord & /admin
+    if (['tier1', 'tier2', 'tier3'].includes(itemId)) {
+      await apiFetch('/api/v1/applications', {
+        method: 'POST',
+        body: JSON.stringify({
+          minecraftUsername,
+          discordTag,
+          passType: itemId,
+          aboutText: `Заказ ${payRes.orderCode} (${passTypeLabel(itemId)})`,
+          plansText: comment,
+        }),
+      }).catch(() => {});
+    }
+
     statusEl.style.color = 'var(--accent)';
-    statusEl.textContent = `Заказ № ${res.id.slice(0, 8)} отправлен администратору в Discord!`;
+    statusEl.textContent = `${payRes.message} (Заказ ${payRes.orderCode})`;
     statusEl.classList.remove('hidden');
     e.target.reset();
     if (currentUser) void loadMyPasses();
@@ -474,6 +501,152 @@ document.getElementById('shop-order-form')?.addEventListener('submit', async (e)
     statusEl.classList.remove('hidden');
   }
 });
+
+// === Team & Players Roster (/team) ===
+async function loadRoster() {
+  const teamGrid = document.getElementById('roster-team-grid');
+  const playersGrid = document.getElementById('roster-players-grid');
+  if (!teamGrid || !playersGrid) return;
+  try {
+    const data = await apiFetch('/api/v1/roster');
+    teamGrid.innerHTML = (data.team || [])
+      .map(
+        (m) => `
+      <article class="bento-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <img src="https://mc-heads.net/avatar/${encodeURIComponent(m.mc)}/64" class="mc-head-badge" alt="${escapeHtml(m.name)}" />
+          <div>
+            <strong style="font-size:16px">${escapeHtml(m.name)}</strong>
+            <div style="margin-top:4px"><span class="px-mini ${escapeHtml(m.badge)}">${escapeHtml(m.role)}</span></div>
+          </div>
+        </div>
+        <p class="muted small">${escapeHtml(m.desc)}</p>
+      </article>`
+      )
+      .join('');
+
+    const players = data.players || [];
+    if (players.length === 0) {
+      playersGrid.innerHTML = '<div class="muted">Пока нет одобренных заявок — стань первым на /apply!</div>';
+      return;
+    }
+    playersGrid.innerHTML = players
+      .map(
+        (p) => `
+      <article class="bento-card" style="display:flex;align-items:center;gap:12px;padding:16px">
+        <img src="https://mc-heads.net/avatar/${encodeURIComponent(p.minecraftUsername)}/48" class="mc-head-badge" style="width:42px;height:42px" alt="${escapeHtml(p.minecraftUsername)}" />
+        <div>
+          <strong>${escapeHtml(p.minecraftUsername)}</strong>
+          <div class="small muted">${escapeHtml(passTypeLabel(p.passType))}</div>
+        </div>
+      </article>`
+      )
+      .join('');
+  } catch {
+    playersGrid.innerHTML = '<div class="muted">Не удалось загрузить список участников.</div>';
+  }
+}
+
+// === Jobs Form (/jobs) ===
+document.getElementById('job-apply-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById('job-status');
+  statusEl.classList.add('hidden');
+  try {
+    const ageRaw = document.getElementById('job-age').value;
+    const res = await apiFetch('/api/v1/jobs', {
+      method: 'POST',
+      body: JSON.stringify({
+        roleWanted: document.getElementById('job-role').value,
+        minecraftUsername: document.getElementById('job-nick').value.trim(),
+        discordTag: document.getElementById('job-discord').value.trim(),
+        age: ageRaw ? Number(ageRaw) : undefined,
+        experienceText: document.getElementById('job-exp').value.trim(),
+        portfolioUrl: document.getElementById('job-port').value.trim(),
+      }),
+    });
+    statusEl.style.color = 'var(--accent)';
+    statusEl.textContent = `${res.message} (№ ${res.id.slice(0, 8)})`;
+    statusEl.classList.remove('hidden');
+    e.target.reset();
+  } catch (err) {
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = err.message;
+    statusEl.classList.remove('hidden');
+  }
+});
+
+// === Admin Panel (/admin) ===
+async function loadAdminDashboard() {
+  const guard = document.getElementById('admin-guard-msg');
+  const dash = document.getElementById('admin-dashboard');
+  try {
+    const data = await apiFetch('/api/v1/admin/overview');
+    guard?.classList.add('hidden');
+    dash?.classList.remove('hidden');
+
+    document.getElementById('adm-stat-users').textContent = String(data.stats.users);
+    document.getElementById('adm-stat-apps').textContent = String(data.stats.pendingApps);
+    document.getElementById('adm-stat-jobs').textContent = `${data.stats.pendingJobs} / ${data.stats.ordersCount}`;
+
+    const appsEl = document.getElementById('adm-apps-list');
+    appsEl.innerHTML = (data.applications || [])
+      .map(
+        (a) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:12px;background:#0C0E0D;border:1px solid var(--border);margin-bottom:8px">
+        <div>
+          <strong>${escapeHtml(a.minecraft_username)}</strong> <span class="muted small">(${escapeHtml(a.discord_tag)}) · ${escapeHtml(passTypeLabel(a.pass_type))}</span>
+          <div class="small muted">${escapeHtml(a.about_text).slice(0, 140)}</div>
+        </div>
+        <div class="cta-group">
+          <span class="px-mini ${a.status === 'approved' ? 'px-resident' : a.status === 'rejected' ? 'px-owner' : 'px-player'}">${escapeHtml(a.status)}</span>
+          ${
+            a.status === 'pending'
+              ? `<button type="button" class="btn btn-sm btn-primary" data-adm-app="${escapeHtml(a.id)}" data-st="approved">Принять</button>
+                 <button type="button" class="btn btn-sm btn-danger" data-adm-app="${escapeHtml(a.id)}" data-st="rejected">Отклонить</button>`
+              : ''
+          }
+        </div>
+      </div>`
+      )
+      .join('') || '<div class="muted small">Заявок пока нет.</div>';
+
+    appsEl.querySelectorAll('[data-adm-app]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        await apiFetch(`/api/v1/admin/applications/${b.getAttribute('data-adm-app')}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: b.getAttribute('data-st') }),
+        });
+        void loadAdminDashboard();
+      });
+    });
+
+    const jobsEl = document.getElementById('adm-jobs-list');
+    jobsEl.innerHTML = (data.jobs || [])
+      .map(
+        (j) => `
+      <div style="padding:11px;border-radius:11px;background:#0C0E0D;border:1px solid var(--border);margin-bottom:8px">
+        <strong>${escapeHtml(j.role_wanted)}</strong> · ${escapeHtml(j.minecraft_username)} (${escapeHtml(j.discord_tag)})
+        <div class="small muted">${escapeHtml(j.experience_text).slice(0, 150)}</div>
+      </div>`
+      )
+      .join('') || '<div class="muted small">Анкет на работу пока нет.</div>';
+
+    const ordersEl = document.getElementById('adm-orders-list');
+    ordersEl.innerHTML = (data.orders || [])
+      .map(
+        (o) => `
+      <div style="padding:11px;border-radius:11px;background:#0C0E0D;border:1px solid var(--border);margin-bottom:8px">
+        <strong>${escapeHtml(o.order_code)}</strong> · ${escapeHtml(o.item_title)} — <strong>${escapeHtml(o.amount_rub)} ₽</strong>
+        <div class="small muted">${escapeHtml(o.minecraft_username)} (${escapeHtml(o.discord_tag)}) · статус: ${escapeHtml(o.status)}</div>
+      </div>`
+      )
+      .join('') || '<div class="muted small">Заказов пока нет.</div>';
+  } catch {
+    dash?.classList.add('hidden');
+    guard?.classList.remove('hidden');
+  }
+}
 
 // === Public Profile (/u/:username) ===
 async function renderPublicProfile(username) {

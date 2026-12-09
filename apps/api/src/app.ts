@@ -9,6 +9,8 @@ import { MAX_AVATAR_BYTES } from './lib/avatar.js';
 import { registerAccountRoutes } from './routes/accounts.js';
 import { registerApplicationRoutes } from './routes/applications.js';
 import { registerAuthRoutes } from './routes/auth.js';
+import { registerCommunityAdminRoutes } from './routes/communityAdmin.js';
+import { registerPaymentRoutes } from './routes/payments.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerPublicRoutes } from './routes/public.js';
 import { registerSessionRoutes } from './routes/sessions.js';
@@ -48,6 +50,8 @@ export async function buildApp(db: DbClient, config: AppConfig) {
   registerSyncRoutes(app, db, config);
   registerPublicRoutes(app, db, config);
   registerApplicationRoutes(app, db, config);
+  registerPaymentRoutes(app, db, config);
+  registerCommunityAdminRoutes(app, db, config);
 
   return app;
 }

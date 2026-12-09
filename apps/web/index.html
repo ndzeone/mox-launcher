@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@600;700;800&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=7" />
+    <link rel="stylesheet" href="/styles.css?v=8" />
   </head>
   <body>
     <div class="bg-stage" aria-hidden="true">
@@ -38,11 +38,12 @@
 
         <nav class="nav-links" aria-label="Основная навигация">
           <a href="/" data-route="/" class="nav-link">Сервер</a>
-          <a href="/apply" data-route="/apply" class="nav-link">Заявки</a>
+          <a href="/crafts" data-route="/crafts" class="nav-link">Крафты и еда</a>
           <a href="/shop" data-route="/shop" class="nav-link">Магазин</a>
+          <a href="/apply" data-route="/apply" class="nav-link">Заявки</a>
           <a href="/rules" data-route="/rules" class="nav-link">Правила</a>
-          <a href="/media" data-route="/media" class="nav-link">Медиа</a>
-          <a href="/launcher" data-route="/launcher" class="nav-link">Лаунчер</a>
+          <a href="/team" data-route="/team" class="nav-link">Участники</a>
+          <a href="/jobs" data-route="/jobs" class="nav-link">Работа</a>
         </nav>
 
         <div class="nav-right">
@@ -368,41 +369,188 @@
               </div>
 
               <div class="field">
-                <label for="shop-tier">Выбранный тариф</label>
+                <label for="shop-tier">Выбранный товар / тариф</label>
                 <select id="shop-tier">
                   <option value="tier1">Проходка Tier 1 — 149 ₽ / сезон</option>
                   <option value="tier2">Резидент Tier 2 — 299 ₽ / сезон</option>
                   <option value="tier3">Патрон Tier 3 — 599 ₽ / сезон</option>
+                  <option value="cosmetic_artpack">Пак авторских картин и декора — 350 ₽</option>
+                  <option value="cosmetic_particles">Набор частиц и эффектов ходьбы — 390 ₽</option>
+                  <option value="cosmetic_gradient">Кастомный градиент ника и префикс — 490 ₽</option>
+                  <option value="vip_event_sponsor">Спонсор серверного ивента — 1 490 ₽</option>
+                  <option value="vip_patron_statue">Титул «Меценат сезона» + статуя на спавне — 2 490 ₽</option>
                 </select>
               </div>
 
               <div class="field">
-                <label for="shop-comment">Комментарий к заказу (например, ник друга для Tier 3)</label>
-                <textarea id="shop-comment" rows="2" required minlength="10" placeholder="Оплачу через СБП / перевод по реквизитам, готов к игре!"></textarea>
+                <label for="shop-comment">Комментарий к заказу</label>
+                <textarea id="shop-comment" rows="2" required minlength="5" placeholder="Оплата через T-Pay Т-Банк / комментарий к выдаче"></textarea>
               </div>
 
               <p class="small muted" style="margin:0 0 12px">
-                Оформляя заказ, ты соглашаешься с <a href="/sales" data-route="/sales" class="text-btn">Политикой продаж, возвратов и реквизитами</a> и <a href="/rules" data-route="/rules" class="text-btn">правилами сервера</a>.
+                Оформляя заказ, ты соглашаешься с <a href="/sales" data-route="/sales" class="text-btn">Политикой продаж и реквизитами</a> и <a href="/rules" data-route="/rules" class="text-btn">правилами</a>.
               </p>
               <p id="shop-order-status" class="form-status hidden"></p>
-              <button type="submit" class="btn btn-primary" style="width:100%">Оформить заказ проходки</button>
+              <button type="submit" class="btn btn-primary" style="width:100%">Оплатить через T-Pay (Т-Банк)</button>
             </form>
           </div>
 
           <div class="card">
-            <span class="eyebrow-tag">Прозрачность и реквизиты</span>
-            <h3 style="margin:6px 0 10px">Информация об оплате</h3>
-            <p class="muted small" style="margin-bottom:12px">
-              Получатель: <strong>ГОРДИЕНКО ЕГОР АЛЕКСАНДРОВИЧ</strong><br />
-              Банк: УЛЬЯНОВСКОЕ ОТДЕЛЕНИЕ №8588 ПАО СБЕРБАНК<br />
-              Валюта: Российский рубль (RUB)
-            </p>
-            <p class="muted small" style="margin-bottom:16px">
-              Полные банковские реквизиты, условия возврата и юридическая информация находятся на странице политики продаж.
-            </p>
+            <span class="eyebrow-tag">Премиум-косметика · No Pay-to-Win</span>
+            <h3 style="margin:6px 0 10px">Для тех, кто хочет поддержать проект по-крупному</h3>
+            <ul class="tier-list" style="margin-bottom:16px">
+              <li>🎨 <strong>Градиент ника и префикс</strong> — 490 ₽</li>
+              <li>✨ <strong>Частицы и эффекты ходьбы</strong> — 390 ₽</li>
+              <li>🖼️ <strong>Пак авторских картин</strong> — 350 ₽</li>
+              <li>🐉 <strong>Спонсор ивента от твоего имени</strong> — 1 490 ₽</li>
+              <li>👑 <strong>Меценат сезона + статуя на спавне</strong> — 2 490 ₽</li>
+            </ul>
             <div class="cta-group">
-              <a href="/sales" data-route="/sales" class="btn btn-sm">Полные реквизиты и оферта</a>
-              <a href="/apply" data-route="/apply" class="btn btn-ghost btn-sm">Нужна бесплатная заявка?</a>
+              <button type="button" class="btn btn-sm" data-select-shop="vip_patron_statue">Выбрать Меценат (2 490 ₽)</button>
+              <a href="/sales" data-route="/sales" class="btn btn-ghost btn-sm">Реквизиты и Т-Банк</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: CRAFTS & FOOD (/crafts) ================= -->
+    <main id="page-crafts" class="page-view hidden">
+      <section class="shell subpage">
+        <div class="subpage-head">
+          <span class="eyebrow-tag">Журнал рецептов · MOX-Cooking &amp; Плагины</span>
+          <h1>Крафты и кухня Мох SMP</h1>
+          <p class="muted lead">
+            Все 8 авторских блюд готовятся без модов: нажми <code>Shift + ПКМ</code> по костру или коптильне (<code>/cook</code>).
+          </p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #1 · Костёр</span><h3>🥣 Грибная похлёбка</h3><p class="muted small">Ингредиенты: миска + красный и бурый гриб + картофель. Даёт сытость и мягкую регенерацию.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #2 · Коптильня</span><h3>🍖 Мясное рагу</h3><p class="muted small">Ингредиенты: говядина + морковь + лук/картофель. Отлично восстанавливает голод в шахтах.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #3 · Костёр</span><h3>🍯 Медовый пирог</h3><p class="muted small">Ингредиенты: пшеница + бутылочка мёда + яйцо. Даёт короткое ускорение при стройке.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #4 · Коптильня</span><h3>🐟 Лосось на углях</h3><p class="muted small">Ингредиенты: лосось + ламинария + уголь. Даёт подводное дыхание для морских экспедиций.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #5 · Костёр</span><h3>🫐 Ягодный тарт</h3><p class="muted small">Ингредиенты: сладкие ягоды + пшеница + сахар. Лёгкий перекус с эффектом бодрости.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #6 · Коптильня</span><h3>🎃 Пряный тыквенный суп</h3><p class="muted small">Ингредиенты: тыква + молоко + сахар. Согревает и снимает негативные эффекты.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #7 · Костёр</span><h3>🍎 Карамельное яблоко</h3><p class="muted small">Ингредиенты: яблоко + мёд + палка. Даёт +2 сердца поглощения на короткое время.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Рецепт #8 · Коптильня</span><h3>✨ Изумрудный эликсир Мох</h3><p class="muted small">Фирменное блюдо сервера: редкие ингредиенты, даёт ночное зрение и удачу строителя.</p></article>
+          <article class="bento-card"><span class="eyebrow-tag">Механики ванили</span><h3>🛠️ Рамки, Срубка, Квесты</h3><p class="muted small"><code>Shift + ПКМ</code> ножницами по рамке делает её невидимой. <code>Shift + топор</code> срубает дерево целиком и сажает саженец. Квесты — <code>/quests</code>.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: TEAM & PLAYERS (/team) ================= -->
+    <main id="page-team" class="page-view hidden">
+      <section class="shell subpage">
+        <div class="subpage-head">
+          <span class="eyebrow-tag">Люди Мох SMP</span>
+          <h1>Команда проекта и участники сервера</h1>
+          <p class="muted lead">
+            Те, кто развивает проект каждый день, и игроки, уже прошедшие отбор на приватный сервер.
+          </p>
+        </div>
+
+        <h2 style="margin:0 0 14px">Команда проекта</h2>
+        <div id="roster-team-grid" class="bento" style="margin-bottom:36px"></div>
+
+        <div class="section-spacer">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+            <h2 style="margin:0">Участники сервера (вайтлист)</h2>
+            <a href="/jobs" data-route="/jobs" class="btn btn-sm btn-primary">Хочу в команду →</a>
+          </div>
+          <div id="roster-players-grid" class="bento">
+            <div class="muted">Загрузка списка участников…</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: JOBS (/jobs) ================= -->
+    <main id="page-jobs" class="page-view hidden">
+      <section class="shell subpage">
+        <div class="subpage-head">
+          <span class="eyebrow-tag">Набор в команду Мох SMP</span>
+          <h1>Работа и вакансии на проекте</h1>
+          <p class="muted lead">
+            Пришёл по ссылке из новостей Discord или ТГК? Заполни анкету — нам всегда нужны активные модераторы, билдеры, ивентеры и контент-мейкеры.
+          </p>
+        </div>
+
+        <div class="split-server-bottom">
+          <div class="card">
+            <h2 style="margin:0 0 12px">Анкета на работу</h2>
+            <form id="job-apply-form">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="job-role">Направление</label>
+                  <select id="job-role">
+                    <option value="Модератор">🛡️ Модератор</option>
+                    <option value="Хелпер">🌿 Хелпер</option>
+                    <option value="Билдер">🏗️ Билдер (спавн и ивенты)</option>
+                    <option value="Ивентер">🎉 Ивентер</option>
+                    <option value="Контент-мейкер">🎬 Контент-мейкер (TikTok/YT/Twitch)</option>
+                    <option value="Разработчик">💻 Разработчик (Java / Web)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="job-age">Возраст</label><input id="job-age" type="number" min="12" max="99" placeholder="18" /></div>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label for="job-nick">Ник в Minecraft</label><input id="job-nick" type="text" required pattern="[a-zA-Z0-9_]{3,16}" placeholder="Steve_123" /></div>
+                <div class="field"><label for="job-discord">Discord</label><input id="job-discord" type="text" required placeholder="@username" /></div>
+              </div>
+              <div class="field"><label for="job-exp">Твой опыт и почему хочешь к нам</label><textarea id="job-exp" rows="3" required minlength="15" placeholder="Расскажи о своём опыте, проектах и сколько времени готов уделять…"></textarea></div>
+              <div class="field"><label for="job-port">Портфолио / канал / GitHub (необязательно)</label><input id="job-port" type="text" placeholder="https://..." /></div>
+              <p id="job-status" class="form-status hidden"></p>
+              <button type="submit" class="btn btn-primary" style="width:100%">Отправить анкету в команду</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow-tag">Что мы предлагаем</span>
+            <h3 style="margin:6px 0 10px">Бонусы команды проекта</h3>
+            <ul class="tier-list">
+              <li>Бесплатная проходка и уникальный префикс роли (<code>HELPER</code> / <code>MOD</code> / <code>BUILDER</code> / <code>DEV</code>).</li>
+              <li>Доступ к закрытым каналам команды и раннему тестированию обновлений.</li>
+              <li>Опыт в реальном развивающемся проекте и упоминание на странице «Участники».</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PAGE: ADMIN PANEL (/admin) ================= -->
+    <main id="page-admin" class="page-view hidden">
+      <section class="shell subpage">
+        <div class="subpage-head">
+          <span class="eyebrow-tag">Панель управления · Только для админов</span>
+          <h1>Админ-панель Мох SMP</h1>
+          <p class="muted lead">Управление заявками на вайтлист, анкетами на работу и заказами T-Pay в одном окне.</p>
+        </div>
+
+        <div id="admin-guard-msg" class="card hidden">
+          <p class="muted" style="margin:0">Войдите под аккаунтом администратора (<code>ndze</code>) на странице <a href="/account" data-route="/account" class="text-btn">/account</a>.</p>
+        </div>
+
+        <div id="admin-dashboard" class="hidden">
+          <div class="bento" style="margin-bottom:24px">
+            <div class="bento-card"><span class="eyebrow-tag">Игроков на сайте</span><h2 id="adm-stat-users" style="margin:6px 0 0">0</h2></div>
+            <div class="bento-card"><span class="eyebrow-tag">Заявок в очереди</span><h2 id="adm-stat-apps" style="margin:6px 0 0">0</h2></div>
+            <div class="bento-card"><span class="eyebrow-tag">Анкет на работу / Заказов</span><h2 id="adm-stat-jobs" style="margin:6px 0 0">0 / 0</h2></div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px">
+            <h3 style="margin:0 0 12px">Заявки на сервер</h3>
+            <div id="adm-apps-list"></div>
+          </div>
+
+          <div class="split-server-bottom">
+            <div class="card">
+              <h3 style="margin:0 0 12px">Анкеты на работу</h3>
+              <div id="adm-jobs-list"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 12px">Заказы T-Pay / Магазин</h3>
+              <div id="adm-orders-list"></div>
             </div>
           </div>
         </div>
@@ -787,18 +935,22 @@
 
         <div class="footer-links">
           <a href="/" data-route="/">Сервер</a>
-          <a href="/apply" data-route="/apply">Бесплатные заявки</a>
+          <a href="/crafts" data-route="/crafts">Крафты и еда</a>
+          <a href="/apply" data-route="/apply">Заявки</a>
           <a href="/shop" data-route="/shop">Магазин</a>
           <a href="/rules" data-route="/rules">Правила</a>
+          <a href="/team" data-route="/team">Участники</a>
+          <a href="/jobs" data-route="/jobs">Работа</a>
           <a href="/media" data-route="/media">Медиа</a>
           <a href="/launcher" data-route="/launcher">Лаунчер</a>
+          <a href="/admin" data-route="/admin">Админка</a>
           <a href="/privacy" data-route="/privacy">Конфиденциальность</a>
-          <a href="/terms" data-route="/terms">Политика проекта</a>
+          <a href="/terms" data-route="/terms">Политика</a>
           <a href="/sales" data-route="/sales">Продажи и реквизиты</a>
         </div>
       </div>
     </footer>
 
-    <script type="module" src="/app.js?v=6"></script>
+    <script type="module" src="/app.js?v=8"></script>
   </body>
 </html>
