@@ -25,3 +25,6 @@ apps/api/uploads/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local Minecraft server runtime (large JARs & worlds)
+server/
